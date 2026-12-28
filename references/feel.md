@@ -65,6 +65,7 @@ They are nearly always right about *that*, and often not about *what*. Reproduce
 Fixed controls in the corners where thumbs rest, shapes instead of words, the same place with and without other bars. Dragging anywhere else looks around. Touching a thing uses it: walk there, then act. Fewer buttons; one big one that does whatever is sensible. Check every screen shape with everything open, and upright too: give the player one of *everything* the game counts, all at once, and see what lies under a thumb or under another counter.
 
 The stick is analog: it points where the hero goes, all the way round, and with one thumb alone the camera follows the turn, so that a long walk needs one hand.
+A thumb often rests on the stick before a scene is over: let it take hold the moment the player may move, without lifting it first. In lessons, puzzles and duels look where the game puts its own signs, and move or hide yours.
 
 ## Menus
 
@@ -93,6 +94,7 @@ Someone may want a character of their own in the game, or in the place of anothe
 - **Let the face act.** Old games often mark every line with a mood and then do nothing with it: look in the scripts and in the list of lines before inventing one. A few points for brows, lids, cheeks and mouth, moved a little for each mood and eased in and out, say more than any texture. Never leave a lopsided smile on for good: it looks like a stroke. And halve what you think is right: what reads well in a still is a grimace in motion.
 - **Swap what is inside the models, not the names.** Scripts compare names and saved games keep them.
 - **All their clothes**: search the scripts for every model that character wears (sport, a duel, a scene of its own).
+- **All their pictures**: a face beside a health bar, a portrait, a card. Draw it from the new model, tied to the same setting. A close-up of the model also shows what nobody saw from afar, such as the old character's ear in the new one's hair.
 - **A switch with a live figure turning beside it**, the original as the default.
 - **Nothing of the game in the repository**: if you paint with one of its pictures, keep your own strokes as a layer and put the two together when it is built from the player's copy.
 - **To film one scene**, first end the scenes that are running, or they fight over actors and camera. Compare with the original character once: odd framing may be the original's.
