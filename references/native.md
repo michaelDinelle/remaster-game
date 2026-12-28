@@ -1,0 +1,85 @@
+# From an old .exe to a native program
+
+Contents: how it works · the translator · several libraries and C++ · copy protection · known engines · the world around it · graphics · sound and films · memory · other devices · traps
+
+## How it works
+
+Static recompilation: read the program's machine code once, write the same steps as C++, and compile that for any processor. The game's logic stays exact, bug for bug. Around it you write what Windows used to provide, and only the parts this game calls.
+
+It beats an emulator in speed and in what you can change, and beats a decompilation in time: hours instead of years. In exchange the translated code is unreadable, belongs to the game's owner, and must be made anew on each player's computer.
+
+## The translator (`tools/recomp.py`)
+
+- Disassemble with capstone, read the file with pefile. Follow calls and jumps from the entry point, then from every pointer in the data that lands in code.
+- One C++ function for each original one, with the registers in a structure and the flags computed only where something reads them. Work out which flags and registers are alive: it is worth a factor of several in speed.
+- Jump tables, functions that change the stack, exceptions, and the 80-bit floating point stack need care. Keep x87 results in `double`; compile with `-fwrapv -fno-strict-aliasing -ffp-contract=off`.
+- Calls through pointers go through a table from address to function, and an unknown address stops the program with a message that says where from.
+- Replacements and hooks are lists at the top of the translator: "this function is mine", "call me before that one". Keep them few and say why for each.
+- Write several files of similar size, so that they compile side by side.
+
+Memory: reserve the game's 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
+
+## Several libraries, and C++
+
+Engines often come as a small .exe and big .dlls. Good news: libraries export their functions *by name*, with the argument types in it. The example here is [Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered): its `tools/recomp.py`, `tools/uc.py` (reads the scripts) and `src/script.h` (reaches them).
+
+- Translate all of them in one go into one address space; move those whose addresses collide (their relocation table says what to change). Calls between them become plain calls.
+- Replace a function by its name, not its address: a text file with "library, their name, ours". Skip whole drivers that way (Direct3D, OpenAL) while keeping the object and settings they register.
+- Many engines keep the rules in scripts (UnrealScript, QuakeC, Lua). Write a small decompiler first, for reading: most questions are answered there. Then reach variables and functions by name and wrap functions, instead of patching machine code. A wrapper must call the original once, even if it hides what that does: the call also moves the script on.
+- Exceptions (Microsoft C++): unpack the handler's tables (`mov eax, info; jmp __CxxFrameHandler`), run the destructors, call the catch block on the function's own frame, and unwind the host's stack with an exception of your own. Wrap only functions that write to `fs:[0]`. Engines use this for a missing file, not only for disasters.
+- Code that rewrites itself (inner loops kept among the data): read those operands from memory instead of baking them in.
+- Say that you are the plainest processor there is (`cpuid`), and the MMX and 3DNow variants are never called.
+
+## Copy protection
+
+Look before you plan: on a protected disc usually only the small .exe is locked. If it is just a launcher, leave it shut and write your own: it creates memory, log, files and settings, starts the engine, and calls it for each picture. Then also write what else it drew, such as a start menu. If the game itself is inside, stop and talk to the person; do not break it open.
+
+## Known engines
+
+- **Unreal 1** (Harry Potter 1-3, Deus Ex, Rune, Undying, Wheel of Time…): interfaces as Epic published them for UT 432. `appInit(name, line, malloc, log, error, warn, files, config, 1)`, then load the class in `ini:Engine.Engine.GameEngine`, `Init`, `Tick(seconds)`. Settings: of several lines with one key the *last* counts. The command line starts with the program's name. A level name after it opens that level. Log every `UObject::CallFunction` and you can read what the scripts do.
+- **Dynamix/Sierra 3Space** (King's Quest 8): see [its repository](https://github.com/michaelDinelle/kq8-remastered).
+
+## The world around it (`src/runtime`)
+
+Write each function when the game first asks for it; print its name and stop until then. SDL carries windows, input, sound and controllers on every system. Things that differ from what you expect:
+
+- Files: names with any capitals, backslashes, drive letters, and "text" files whose line ends are the game's business. Open everything as bytes.
+- Threads: let only one run the game's code at a time, and hand over only where Windows could have. Races that never happened in 1998 will happen now.
+- Time: games of that age ask for the time in a tight loop, or draw after each small file they read. Do not let them wait for the screen each time.
+- Protection and disc checks: with a GOG copy they are already gone. If not, stop and talk to the person.
+
+## Graphics
+
+- Glide and early Direct3D are a short list of states. Log every distinct combination in one picture, and support those.
+- Draw into a canvas of twice the window's size and scale down; then put menus and pointers on top at full sharpness.
+- Widescreen: change the game's own lens, not the picture. Then look for everything that was glued to the 4:3 edges: bars, pointers, fades, things that appear at the border, corners that nobody clears.
+- Smooth motion: the world usually moves 15 to 30 times a second. Keep that clock, remember the last two states, and draw in between (`src/remaster/smooth.cpp`): positions, turns, and the shape of every body. Match points by which one they are, not by order. Leave out what jumps.
+- Few, large orders: walls of one material together, all light maps on one sheet (with a border of one point around each), one small shader for each kind of surface instead of one that asks. 271 orders became 50, and speed doubled where it was short.
+- A picture format you do not know: draw it in bright pink, log it, and let the tests fail on that line. Searching the files for it is no proof that nobody uses it.
+- Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
+- Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
+
+## Sound and films
+
+Resample with a proper filter: straight lines between samples of 22 kHz speech sound like tin. Old films (Indeo, Cinepak, Smacker) go through ffmpeg once, on the player's computer, to H.264 that every system plays by itself. Read the rows of a decoder as it stores them; it may be wrong about their length.
+
+## Memory
+
+If the engine throws models out and loads them again, it notices a new one by its address. Give freed addresses back as late as you can, and throw out much later than it wanted: there is room now.
+
+## Other devices
+
+- **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
+- **Windows**: zig compiles for it from anywhere. Put what differs in one file per system (`platform_*.cpp`, `film_*`). Wine is a fair test, not a proof; say so.
+- **Intel Macs**: a second pass of the compiler, and Rosetta to test it.
+- One set of sources for all of them. What a finger or a key does is decided in one place, so that no device falls behind.
+
+## Traps that cost us hours
+
+- A list that is 99 % right hides the one function that is wrong until the third world. Keep a script that opens every level.
+- A Mac does not tell `CUTSCENES` from `Cutscenes`: deleting one deletes the other. Unpack into an empty folder and compare with the disc afterwards.
+- `exec` in Perl with one argument that has a space in it starts nothing and says nothing.
+- Uninitialised memory was zero on Windows by luck. Fill it with zeros.
+- "Updated" is a claim about the device, not about the build. A different identifier makes a second app beside the old one, and you go on testing the old one. After installing, compare the installed program with the one you built, or make it do something only the new one can.
+- Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
+- A system service can hang (sound, above all). Do not wait for it forever at the start.

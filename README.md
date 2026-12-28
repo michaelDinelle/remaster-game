@@ -1,0 +1,67 @@
+<h1 align="center">remaster-game</h1>
+<p align="center">
+  A skill for coding agents: hand it an old PC game you own, and get it back <b>native, widescreen and touchable</b>.<br>
+  No emulator, no source code needed.
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="media/badges/license.svg" alt="MIT license"></a>
+  <a href="https://x.com/michaeldinelle"><img src="media/badges/x.svg" alt="Follow @michaeldinelle on X"></a>
+  <a href="https://ko-fi.com/michaeldinelle"><img src="media/badges/kofi.svg" alt="Support on Ko-fi"></a>
+</p>
+
+<p align="center"><a href="https://github.com/michaelDinelle/kq8-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/kq8-remastered/main/media/then-and-now.webp" width="860" alt="King's Quest: Mask of Eternity, 1998 and now: a cursed beast turns into a white unicorn"></a></p>
+<p align="center"><a href="https://github.com/michaelDinelle/hp2-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp2-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Chamber of Secrets, 2002 and now: the same line in the bookshop"></a></p>
+
+**[King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered)** (1998) taught it, **[Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered)** (2002) was made with it, and everything learned on the way is written down here.
+
+## Install it
+
+For [Claude Code](https://claude.com/claude-code):
+
+```bash
+git clone https://github.com/michaelDinelle/remaster-game ~/.claude/skills/remaster-game
+```
+
+To update it later, run `git -C ~/.claude/skills/remaster-game pull`. Any other agent: tell it to read `SKILL.md` first.
+
+## Use it
+
+Put your game's installer or disc image into an empty folder, open the folder with your agent and say:
+
+> Remaster this game.
+
+It works through the whole list by itself, shows you something to play early, and asks only what is yours to decide.
+
+## What it does
+
+| | |
+|---|---|
+| **Runs** | Translates the game's own machine code into a native program, so every rule stays exact |
+| **Looks** | True widescreen, sharp letters, smooth motion |
+| **Feels** | Keys and mouse of today, controllers, forgiving clicks, scenes you can skip |
+| **Menus** | Redrawn in the game's own style, with live previews |
+| **Travels** | Mac, iPad and iPhone; Windows where the game allows it |
+| **Ships** | One command that builds it from the player's own copy, and a page like the two above |
+
+## What is inside
+
+| File | For |
+|---|---|
+| [SKILL.md](SKILL.md) | The road, and how to test without driving anyone mad |
+| [pipeline.md](references/pipeline.md) | The whole list, box by box |
+| [native.md](references/native.md) | From an old .exe to a native program |
+| [feel.md](references/feel.md) | What players say, and what it meant |
+| [publish.md](references/publish.md) | What may be public, and the page every remaster gets |
+| [then_and_now.py](scripts/then_and_now.py) | Makes the pictures at the top |
+
+## Good to know
+
+- Two games so far, both on a Mac with Claude Code. Another engine will bring surprises.
+- It takes hours, not minutes, and a person who plays and says what feels wrong. That part cannot be skipped.
+- It does not break copy protection. If the game itself is locked, it stops and says so.
+
+## Fair and square
+
+- Only for games you own. It never downloads a game, and never puts a game's files into a repository.
+- Whether you may publish a remaster depends on the game and on where you live. The skill tells you the risks; it is not a lawyer.
+- [MIT license](LICENSE). The games belong to their owners, who have nothing to do with this.
