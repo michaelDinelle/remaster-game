@@ -40,6 +40,11 @@ The rule: **modernise the hands, not the game.** People remember the game throug
 | "it's hard on my thumb" | the stick sat in the very corner. Its middle belongs near three quarters of the height on a tablet, where a thumb rests while the hand holds the thing |
 | "that button does nothing" | it was there before it had anything to do. Show a button when it is useful, with its number on it, and then hide the game's own counter of the same thing |
 | "jump looks like a spell" | a sign borrowed from the game that means something else there. A sign shows what happens: an arrow leaving the ground |
+| "he snaps around when I steer" | three things at once: he turned at one fixed speed and stopped dead (let the turn swing in and out, about a fifth of a second), the sideways step was played until he had come round, and sideways he was pushed half as hard as forwards. Log place, speed, facing and the name of the move for every picture of a walk in all four directions |
+| "it's super loud" | everybody in a crowd has loud shoes. Record the same moments of this game and of one they like, compare the loudness (LUFS) and the peaks, read how the original multiplied its volumes, and hold back what is louder than speech |
+| "the textures are messed up" | walls marked "do not smooth" were taken for icons, whose edges must not repeat. Let a test command name the picture and the flags of the wall under a point |
+| "the statues have holes" | models were open where nobody looked at 640 points. Draw the inside of solid ones, too, and compare the whole cast before and after |
+| "I don't like the big text", "it's too modern" | what you add over the game must look as if it had always been there, or not be there. Menus from the game's own stone, frames and signs; no glass, no titles, no colours it does not have |
 | "a list within the list makes no sense" | the card beside a setting repeated its choices. It must *show the effect* |
 
 They are nearly always right about *that*, and often not about *what*. Reproduce it in their spot, with their movement.

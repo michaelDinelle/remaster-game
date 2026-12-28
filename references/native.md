@@ -37,6 +37,7 @@ Look before you plan: on a protected disc usually only the small .exe is locked.
 ## Known engines
 
 - **Unreal 1** (Harry Potter 1-3, Deus Ex, Rune, Undying, Wheel of Time…): interfaces as Epic published them for UT 432. `appInit(name, line, malloc, log, error, warn, files, config, 1)`, then load the class in `ini:Engine.Engine.GameEngine`, `Init`, `Tick(seconds)`. Settings: of several lines with one key the *last* counts. The command line starts with the program's name. A level name after it opens that level. Log every `UObject::CallFunction` and you can read what the scripts do.
+- **Unreal 1, the small print**: a step shorter than 5 ms counts as 5 ms, so beyond 200 pictures a second everything hurries; hold it below. The engine's own archive drops names and objects, and the file writer of the launcher had to keep the names: without that a level forgets everything, or hangs, when one comes back to it. The first Harry Potter mixes with Galaxy, where the volume for effects counts twice.
 - **Dynamix/Sierra 3Space** (King's Quest 8): see [its repository](https://github.com/michaelDinelle/kq8-remastered).
 
 ## The world around it (`src/runtime`)
@@ -79,7 +80,9 @@ If the engine throws models out and loads them again, it notices a new one by it
 - A list that is 99 % right hides the one function that is wrong until the third world. Keep a script that opens every level.
 - A Mac does not tell `CUTSCENES` from `Cutscenes`: deleting one deletes the other. Unpack into an empty folder and compare with the disc afterwards.
 - `exec` in Perl with one argument that has a space in it starts nothing and says nothing.
+- iPads and Macs do not tell a program `Game` from a folder `game` beside it.
 - Uninitialised memory was zero on Windows by luck. Fill it with zeros.
 - "Updated" is a claim about the device, not about the build. A different identifier makes a second app beside the old one, and you go on testing the old one. After installing, compare the installed program with the one you built, or make it do something only the new one can.
+- Opening every level once proves little. Leave one and come back; save, quit and continue; and check what is remembered. Code shared by two games needs all of that in both.
 - Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
 - A system service can hang (sound, above all). Do not wait for it forever at the start.

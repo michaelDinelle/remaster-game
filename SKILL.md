@@ -47,6 +47,7 @@ You will start the game hundreds of times. Prepare for that once:
 - **Two at a time at most**, each on its own copy of the game's folder, and never near the person's saved games. Check that they are not playing before you replace the app.
 - **Scripted input** from a text file with times ("walk, jump, open the menu, take a picture, quit"), read by the game itself. See `script_input()` in `src/runtime/user.cpp` and `tests/play.py`.
 - **Put the character where you need it.** Old engines have a console or a function that moves people and changes worlds; find it early.
+- **Test at the speed people see.** Unseen the game may run at 400 pictures a second, where its clock and its physics are not the same. Hold it at 120.
 - **Look at the pictures you take.** Not at the numbers about them: at them. A scrambled film has a perfectly good average brightness.
 - **Give every script a limit** for time and memory. One runaway decoder can take the whole computer with it.
 
