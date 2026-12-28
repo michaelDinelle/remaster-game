@@ -1,6 +1,6 @@
 <h1 align="center">remaster-game</h1>
 <p align="center">
-  A skill for coding agents: hand it an old PC game you own, and get it back <b>native, widescreen and touchable</b>.<br>
+  A skill for coding agents: hand it an old PC game you own, and get it back <b>native, in widescreen, with touch controls</b>.<br>
   No emulator, no source code needed.
 </p>
 <p align="center">
