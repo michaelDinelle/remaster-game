@@ -84,5 +84,6 @@ If the engine throws models out and loads them again, it notices a new one by it
 - Uninitialised memory was zero on Windows by luck. Fill it with zeros.
 - "Updated" is a claim about the device, not about the build. A different identifier makes a second app beside the old one, and you go on testing the old one. After installing, compare the installed program with the one you built, or make it do something only the new one can.
 - Opening every level once proves little. Leave one and come back; save, quit and continue; and check what is remembered. Code shared by two games needs all of that in both.
+- A new level can lie at exactly the address of the one before. Never tell levels apart by address: count them, and count when one is *loaded*, since a last picture of the old one is still drawn while the new one loads.
 - Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
 - A system service can hang (sound, above all). Do not wait for it forever at the start.

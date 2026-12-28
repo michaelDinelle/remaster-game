@@ -48,7 +48,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] One self-contained app: no other installation, any folder, any newer system down to the oldest that is reasonable; Intel as well
 - [ ] Saves and settings in the player's own folder, never in the app; a new version finds them
 - [ ] A log of this session and the last, and a report when it crashes that says where and what was going on
-- [ ] iPad and iPhone: one swipe leaves, fixed controls where thumbs rest, buttons only when they do something, skip, saves in the Files app, the app put to sleep and woken, every shape of screen with everything open. **Ask** before installing on their device; never while they play
+- [ ] iPad and iPhone: one swipe leaves, fixed controls where thumbs rest, buttons only when they do something, skip, saves in the Files app, the app put to sleep and woken, every shape of screen with everything open. **Ask** before installing on their device; never while they play. Starting a game there by remote control throws them out of whatever they are in: say so first, or let them tap it
 - [ ] Windows, if the libraries allow it. Say what was only tried in Wine
 
 ## 6 · Theirs
