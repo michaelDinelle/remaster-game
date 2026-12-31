@@ -24,8 +24,8 @@ The rule: **modernise the hands, not the game.** People remember the game throug
 | "the stick feels weird" | its middle moved; a control that stays put can be learned |
 | "his head shakes, only indoors" | a second level of detail with its points in another order |
 | "something flickers over there" | an effect held for one picture of four |
-| "it flickers when I turn, but looks fine in a picture" | two walls sharing one place on a texture sheet, the second overwriting the first before it was drawn; and uninitialised memory beyond the used part of a texture. Never judge it by a still: creep the camera a tenth of a point per picture, film, and flag every patch that jumps and jumps back. Then log what is drawn there |
-| "the statue has no feet until I come closer" | the engine's own mesh detail setting for a slow PC. Turn it off: every corner, at any distance |
+| "it flickers when I turn, but looks fine in a picture" | your own drawing in batches: a picture was replaced before the wall that needed it was drawn. No still shows it; see "Hunting a flicker" in [native.md](native.md) |
+| "the statue has no feet until I come closer" | the engine drops corners with the distance, for a PC of its day. Turn it off; see "Old economies" in [native.md](native.md) |
 | "it glitches out when it dies" | a countdown that runs below zero until a slower timer looks at it. A few pictures then, a dozen now |
 | "it leaves full screen by itself" | the game puts its own stored setting back at each level. Whatever the system changes has to be stored as well |
 | "things clip when I walk, like the ivy" | the camera had no body: let a box, not a line, find its way, and let whatever comes too near the eye fade like glass: depth first, then blended. A pattern of dots looks like a fault where edges are not smoothed. Not in scenes; those have close-ups |
@@ -49,7 +49,7 @@ The rule: **modernise the hands, not the game.** People remember the game throug
 | "he snaps around when I steer" | three things at once: he turned at one fixed speed and stopped dead (let the turn swing in and out, about a fifth of a second), the sideways step was played until he had come round, and sideways he was pushed half as hard as forwards. Log place, speed, facing and the name of the move for every picture of a walk in all four directions |
 | "it's super loud" | everybody in a crowd has loud shoes. Record the same moments of this game and of one they like, compare the loudness (LUFS) and the peaks, read how the original multiplied its volumes, and hold back what is louder than speech |
 | "the textures are messed up" | walls marked "do not smooth" were taken for icons, whose edges must not repeat. Let a test command name the picture and the flags of the wall under a point |
-| "the statues have holes" | models were open where nobody looked at 640 points. Draw the inside of solid ones, too, and compare the whole cast before and after |
+| "the statues have holes" | models were open where nobody looked at 640 points. Draw the inside of solid ones, too, but only where there is none: a chest that already has a lining gets two, and they flicker through each other. Compare the whole cast *and the furniture* before and after |
 | "I don't like the big text", "it's too modern" | what you add over the game must look as if it had always been there, or not be there. Menus from the game's own stone, frames and signs; no glass, no titles, no colours it does not have |
 | "a list within the list makes no sense" | the card beside a setting repeated its choices. It must *show the effect* |
 

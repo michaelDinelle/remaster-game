@@ -11,8 +11,13 @@
 
 <p align="center"><a href="https://github.com/michaelDinelle/kq8-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/kq8-remastered/main/media/then-and-now.webp" width="860" alt="King's Quest: Mask of Eternity, 1998 and now: a cursed beast turns into a white unicorn"></a></p>
 <p align="center"><a href="https://github.com/michaelDinelle/hp2-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp2-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Chamber of Secrets, 2002 and now: the same line in the bookshop"></a></p>
+<p align="center"><a href="https://github.com/michaelDinelle/hp1-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp1-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Philosopher's Stone, 2001 and now: the same quarrel with Malfoy"></a></p>
 
-**[King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered)** (1998) taught it, **[Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered)** (2002) was made with it, and everything learned on the way is written down here.
+| Made with it | |
+|---|---|
+| **[King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered)** (1998) | Taught it |
+| **[Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered)** (2002) | The first one made with it |
+| **[Harry Potter and the Philosopher's Stone](https://github.com/michaelDinelle/hp1-remastered)** (2001) | The same engine again, in a fraction of the time |
 
 ## Install it
 
@@ -41,7 +46,7 @@ It works through the whole list by itself, shows you something to play early, an
 | **Feels** | Keys and mouse of today, controllers, forgiving clicks, scenes you can skip |
 | **Menus** | Redrawn in the game's own style, with live previews |
 | **Travels** | Mac, iPad and iPhone; Windows where the game allows it |
-| **Ships** | One command that builds it from the player's own copy, and a page like the two above |
+| **Ships** | One command that builds it from the player's own copy, and a page like those of the three above |
 
 ## What is inside
 
@@ -53,10 +58,11 @@ It works through the whole list by itself, shows you something to play early, an
 | [feel.md](references/feel.md) | What players say, and what it meant |
 | [publish.md](references/publish.md) | What may be public, and the page every remaster gets |
 | [then_and_now.py](scripts/then_and_now.py) | Makes the pictures at the top |
+| [blink.py](scripts/blink.py) | Finds flicker that no screenshot shows |
 
 ## Good to know
 
-- Two games so far, both on a Mac with Claude Code. Another engine will bring surprises.
+- Three games on two engines so far, all on a Mac with Claude Code. Another engine will bring surprises.
 - It takes hours, not minutes, and a person who plays and says what feels wrong. That part cannot be skipped.
 - It does not break copy protection. If the game itself is locked, it stops and says so.
 

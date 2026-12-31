@@ -23,7 +23,8 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] Things that wait just outside the old picture do not pop in at the new edge
 - [ ] Everything moves as smoothly as the camera does: bodies, particles, moving platforms, first person hands
 - [ ] A comfortable angle of view, and a slider for it
-- [ ] The original's own best effects are on, fast, and do not flicker (hold still for 300 pictures and compare them)
+- [ ] The original's own best effects are on, fast, and do not flicker (creep the camera and let `scripts/blink.py` compare every picture)
+- [ ] Models keep all their corners and textures all their detail at any distance ("Old economies" in [native.md](native.md))
 - [ ] Opens in its final shape: no flash of another size, no black, no old message for a blink
 
 ## 3 · Feels right
@@ -47,7 +48,8 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 
 - [ ] One self-contained app: no other installation, any folder, any newer system down to the oldest that is reasonable; Intel as well
 - [ ] Saves and settings in the player's own folder, never in the app; a new version finds them
-- [ ] A log of this session and the last, and a report when it crashes that says where and what was going on
+- [ ] A log of this session and the last, and a report when it crashes that says where and what was going on. Crash once on purpose and see whether you could find the cause from the report alone
+- [ ] Full screen, window, size: however it was changed, it stays through every new level and the next start
 - [ ] iPad and iPhone: one swipe leaves, fixed controls where thumbs rest, buttons only when they do something, skip, saves in the Files app, the app put to sleep and woken, every shape of screen with everything open. **Ask** before installing on their device; never while they play. Starting a game there by remote control throws them out of whatever they are in: say so first, or let them tap it
 - [ ] Windows, if the libraries allow it. Say what was only tried in Wine
 

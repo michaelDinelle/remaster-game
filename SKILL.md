@@ -7,7 +7,15 @@ description: Turns an old PC game that someone legitimately owns (a GOG installe
 
 The result is the *original game*, running as a native program and feeling the way people remember it rather than the way it was. The game's own code keeps making every decision; what is modern lives around it.
 
-Two games were made this way, and both are open: [King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered) (1998, one program, 3dfx) and [Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered) (2002, Unreal Engine 1, nine libraries). A file named in these pages, such as `tools/recomp.py`, is the one in King's Quest unless it says otherwise. Clone the closer of the two into a folder of its own beside the project, read the file before writing yours, and take what fits; the licence allows it.
+Three games were made this way, and all are open:
+
+| Game | Look here for |
+|---|---|
+| [King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered) (1998) | One program, 3dfx Glide, 3Space engine, Windows as well |
+| [Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered) (2002) | Unreal Engine 1, nine libraries, C++ exceptions, scripts, a character of one's own |
+| [Harry Potter and the Philosopher's Stone](https://github.com/michaelDinelle/hp1-remastered) (2001) | A second game on the same engine: all code is shared, only `game.py`, `src/game.h` and `src/first.cpp` are its own |
+
+A file named in these pages, such as `tools/recomp.py`, is the one in King's Quest unless it says otherwise. Clone the closest of them into a folder of its own beside the project, read the file before writing yours, and take what fits; the licence allows it.
 
 ## What "remaster this" means
 
@@ -49,6 +57,8 @@ You will start the game hundreds of times. Prepare for that once:
 - **Put the character where you need it.** Old engines have a console or a function that moves people and changes worlds; find it early.
 - **Test at the speed people see.** Unseen the game may run at 400 pictures a second, where its clock and its physics are not the same. Hold it at 120.
 - **Look at the pictures you take.** Not at the numbers about them: at them. A scrambled film has a perfectly good average brightness.
+- **But a still never shows a flicker.** What lasts one picture of 120 needs a film and a machine that compares every picture with its neighbours: `scripts/blink.py`, and "Hunting a flicker" in [references/native.md](references/native.md).
+- **Open a copy of their save** when they report something: it stands where they stood. Keep the dates when copying (`cp -p`), or *Continue* opens another game.
 - **Give every script a limit** for time and memory. One runaway decoder can take the whole computer with it.
 
 A measurement says what changed; only a person says whether it is good. When theirs and yours disagree, theirs is right and your measurement is measuring something else. If they say "it stutters" and you see 60 pictures a second, find out what *does* move only fifteen times.
@@ -57,8 +67,10 @@ A measurement says what changed; only a person says whether it is good. When the
 
 1. Get it to happen on purpose first. If you cannot, build the recorder that will catch it next time (what was going on, where, the last keys, the functions that were running) rather than changing things in hope.
 2. Find out whose it is. Many "bugs of the original" are your own replacement being quicker, tidier or stricter than Windows was: memory handed out again too soon, a wait that no longer waits, a file opened as text.
-3. Fix it where it comes from, for every place it can happen, not only where they saw it. Then go back to exactly where they stood and look again.
-4. Say plainly what you found, including when it was your own doing, and what you could not test.
+3. Change nothing on a theory. Log what is really there at that spot, in that picture. Three good theories in a row can be wrong, and each would have left a "fix" behind: what the measurement does not confirm comes out again.
+4. Fix it where it comes from, for every place it can happen, not only where they saw it, and in every game that shares the code. Then go back to exactly where they stood and look again.
+5. **Prove the proof.** The new test has to fail on the old program. Keep that program from *before* the first change, or you compare the cure with itself. Log once that your code is called at all.
+6. Say plainly what you found, including when it was your own doing, and what you could not test.
 
 ## What must stay
 

@@ -1,6 +1,6 @@
 # From an old .exe to a native program
 
-Contents: how it works · the translator · several libraries and C++ · copy protection · known engines · the world around it · graphics · sound and films · memory · other devices · traps
+Contents: how it works · the translator · several libraries and C++ · copy protection · known engines · the world around it · graphics · hunting a flicker · old economies · sound and films · memory · other devices · traps
 
 ## How it works
 
@@ -60,6 +60,25 @@ Write each function when the game first asks for it; print its name and stop unt
 - Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
 - Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
 
+## Hunting a flicker
+
+It is there for one picture and gone, often only from some angles. Stills, averages and your own eyes will all say that everything is fine.
+
+1. Film with the camera creeping, a tenth of a point per picture, over the place they named. Neighbours must then look the same, and whatever jumps out and back is the fault. `scripts/blink.py` finds it and draws a map. At normal speed it reports the grain of every wall that slides past.
+2. Hold the camera where the map is bright, and log for every picture what is drawn at that point: surface, material, light, fog, the order. Compare a good picture with a bad one, input by input, down to the numbers in the textures. The one that differs is the answer.
+3. The usual ones: two things in the same place (z-fighting: a lining you added, a wall drawn twice); **something replaced while it is still waiting to be drawn** (you collect orders, the engine reuses one texture for the next surface: draw what waits first); **memory the engine never cleared** (it fills only the used part of a texture: read `UClamp` and `VClamp`, and repeat the edge); an effect computed once per step and drawn four times; a texture with one size only, which shimmers far away (make the smaller ones yourself).
+4. Film again, the same path, and compare the maps. Moving water and fire stay on them; that is what they are for.
+
+## Old economies
+
+An engine of that time saves work wherever it can, and with a sharp picture at 120 a second one sees it. Look for these on purpose, before anyone reports them:
+
+- Models lose corners with the distance: a knight without feet. In Unreal 1 it is a number in every model (`LODStrength`, `LODMinVerts`).
+- Tests done only in every 4th or 16th picture, decals and lights that end early, bodies that move only every other step, textures with one size.
+- A **countdown looked at by a slower timer**: `while (time > 0) Sleep(0.1)`. For up to a tenth of a second it runs below zero, and whoever divides by it leaps across the room. That was three pictures; now it is a dozen. Search the scripts for it.
+
+Take away the economy, not the look: compare pictures before and after, and the speed.
+
 ## Sound and films
 
 Resample with a proper filter: straight lines between samples of 22 kHz speech sound like tin. Old films (Indeo, Cinepak, Smacker) go through ffmpeg once, on the player's computer, to H.264 that every system plays by itself. Read the rows of a decoder as it stores them; it may be wrong about their length.
@@ -71,6 +90,7 @@ If the engine throws models out and loads them again, it notices a new one by it
 ## Other devices
 
 - **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
+- **A new device** needs its Developer Mode switched on by the person, and has to join their team: sign one app first, then the others, since two at once both try to add it. A build for the simulator leaves its files where the real one looks: build for the device again.
 - **Windows**: zig compiles for it from anywhere. Put what differs in one file per system (`platform_*.cpp`, `film_*`). Wine is a fair test, not a proof; say so.
 - **Intel Macs**: a second pass of the compiler, and Rosetta to test it.
 - One set of sources for all of them. What a finger or a key does is decided in one place, so that no device falls behind.
@@ -85,5 +105,7 @@ If the engine throws models out and loads them again, it notices a new one by it
 - "Updated" is a claim about the device, not about the build. A different identifier makes a second app beside the old one, and you go on testing the old one. After installing, compare the installed program with the one you built, or make it do something only the new one can.
 - Opening every level once proves little. Leave one and come back; save, quit and continue; and check what is remembered. Code shared by two games needs all of that in both.
 - A new level can lie at exactly the address of the one before. Never tell levels apart by address: count them, and count when one is *loaded*, since a last picture of the old one is still drawn while the new one loads.
+- **Never keep the address of something the game may destroy.** A list of creatures that is a second old holds some that are gone, and their memory is already something else: it crashes once in an hour, right after a fight. Before each use keep only those the level still lists, and write a test that destroys them while your code looks (`tests/spells.py` in hp1-remastered).
+- The game writes its own settings back at every new level. If the system changed one meanwhile (full screen by the green button), store that, or the next level undoes it.
 - Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
 - A system service can hang (sound, above all). Do not wait for it forever at the start.
