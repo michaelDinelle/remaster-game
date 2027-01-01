@@ -89,6 +89,19 @@ If the engine throws models out and loads them again, it notices a new one by it
 
 The same goes for what *you* remember by address: a class, a function, a name. Hook the engine's own clean-up and start every such cache anew after it. A name that lived on in ours was written into the saved game as something else, and a chest then never told the cauldron that it was open. Freed memory reads correctly for a while, so a test must ask the engine's own table whether the thing is still alive.
 
+## Size
+
+Worth doing last, and worth doing: three games went from 1,790 to 890 MB without losing a bit. The engines are written in Blood and lie ready-made in the [King's Quest repository](https://github.com/michaelDinelle/kq8-remastered/tree/main/blood); take them rather than begin anew.
+
+1. **Weigh first**, by kind of file and by what the game unpacks onto the disk by itself. Sierra's game copied every world to the player's folder, 100 MB each. Doubles are common, old films often lie there twice.
+2. **Ordinary packing** (LZMA, in blocks of 1 MB, like beside like) is right for code, maps and models. Sound, speech and textures barely shrink with it: predict them. Sound from its own past, in the steps its format really uses; pictures of 256 colours from their neighbours, after giving alike colours alike numbers; MPEG field by field.
+3. **Leave it packed.** Small blocks, all cores, and work ahead: what a level reads is always the same, so note it once in a test and fetch exactly that when the level begins. Guessing ahead unpacked five times too much. Sounds start with a second that was made ready before.
+4. **Know things by their contents**, not by their path. The same file under two names was unpacked twice, and cost more than all the rest.
+5. **Prove it**: unpack and compare while packing; then read every file through the game's own reader and compare again; then time the levels beside the raw files. And try the update on a copy of a real player's folder.
+6. Measure before rewriting: the hand-written part of such a program is half a megabyte. Rewriting it in another language saves nothing.
+
+Worker threads of the system have small stacks (512 KB): keep an engine's tables on the heap. A commit with `git add -A` right after a test build can sweep the app and its game files into the history: ignore `*.app` everywhere, and look at the list before every commit.
+
 ## Other devices
 
 - **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
