@@ -7,13 +7,14 @@ description: Turns an old PC game that someone legitimately owns (a GOG installe
 
 The result is the *original game*, running as a native program and feeling the way people remember it rather than the way it was. The game's own code keeps making every decision; what is modern lives around it.
 
-Three games were made this way, and all are open:
+Four games were made this way:
 
 | Game | Look here for |
 |---|---|
 | [King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered) (1998) | One program, 3dfx Glide, 3Space engine, Windows as well |
 | [Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered) (2002) | Unreal Engine 1, nine libraries, C++ exceptions, scripts, a character of one's own |
 | [Harry Potter and the Philosopher's Stone](https://github.com/michaelDinelle/hp1-remastered) (2001) | A second game on the same engine: all code is shared, only `game.py`, `src/game.h` and `src/first.cpp` are its own |
+| [Harry Potter and the Prisoner of Azkaban](https://github.com/michaelDinelle/hp3-remastered) (2004) | Unreal Engine 2, Direct3D 8, reads disc images by itself, and the quickest translation |
 
 A file named in these pages, such as `src/runtime/user.cpp`, is the one in King's Quest unless it says otherwise; `kit/` and `scripts/` are here. Clone the closest game into a folder of its own beside the project, read the file before writing yours, and take what fits; the licence allows it. A game on an engine of its own starts from the kit.
 

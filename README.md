@@ -18,6 +18,7 @@
 | **[King's Quest: Mask of Eternity](https://github.com/michaelDinelle/kq8-remastered)** (1998) | Taught it |
 | **[Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered)** (2002) | The first one made with it |
 | **[Harry Potter and the Philosopher's Stone](https://github.com/michaelDinelle/hp1-remastered)** (2001) | The same engine again, in a fraction of the time |
+| **[Harry Potter and the Prisoner of Azkaban](https://github.com/michaelDinelle/hp3-remastered)** (2004) | The next engine, with Direct3D |
 
 ## Install it
 
@@ -46,7 +47,7 @@ It works through the whole list by itself, shows you something to play early, an
 | **Feels** | Keys and mouse of today, controllers, forgiving clicks, scenes you can skip |
 | **Menus** | Redrawn in the game's own style, with live previews |
 | **Travels** | Mac, iPad and iPhone; Windows where the game allows it |
-| **Ships** | One command that builds it from the player's own copy, and a page like those of the three above |
+| **Ships** | One command that builds it from the player's own copy, and a page like those of the ones above |
 
 ## What is inside
 
@@ -65,7 +66,7 @@ It works through the whole list by itself, shows you something to play early, an
 
 ## Good to know
 
-- Three games on two engines so far, all on a Mac with Claude Code. The kit is checked against a real processor, but no new engine has been through it yet: expect surprises, above all with DirectDraw and Direct3D.
+- Four games on three engines so far, all on a Mac with Claude Code. The kit is checked against a real processor. Expect surprises with an engine nobody has tried, above all with DirectDraw and Direct3D versions other than 8.
 - It is for 32-bit Windows games. For DOS and 16-bit Windows it points you to something better suited.
 - It takes hours, not minutes, and a person who plays and says what feels wrong. That part cannot be skipped.
 - It does not break copy protection. If the game itself is locked, it stops and says so.

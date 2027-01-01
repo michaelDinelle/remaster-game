@@ -1,4 +1,5 @@
 // The original processor's state and the helpers the translated code uses.
+
 #pragma once
 #include <limits>
 #include <math.h>
@@ -37,6 +38,11 @@ typedef double __attribute__((aligned(1), may_alias)) f64a;
 #define F32(a) (*(f32a *)(MB + (u32)(a)))
 #define F64(a) (*(f64a *)(MB + (u32)(a)))
 
+#include "layout.h" // CODE_LO and CODE_HI, from the translator
+typedef float v4 __attribute__((vector_size(16)));
+typedef s32 i4 __attribute__((vector_size(16)));
+static inline v4 least(v4 a, v4 b) { i4 m = a < b; return (v4)(((i4)a & m) | ((i4)b & ~m)); }
+static inline v4 most(v4 a, v4 b) { i4 m = a > b; return (v4)(((i4)a & m) | ((i4)b & ~m)); }
 union Vec { // a register of MMX (the first half) or SSE
     u8 b[16];
     s8 sb[16];
@@ -48,6 +54,8 @@ union Vec { // a register of MMX (the first half) or SSE
     s64 sq[2];
     float f[4];
     double g[2];
+    v4 v;
+    i4 i;
 };
 enum { EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI };
 struct Ctx {
@@ -90,7 +98,6 @@ extern Fn import_fn[];
 void call_addr(Ctx *c, u32 addr);
 [[noreturn]] void bad_insn(Ctx *c, u32 addr);
 void clobbered(Ctx *c, u32 ret, u32 ebx, u32 ebp, u32 esi, u32 edi);
-#include "layout.h" // CODE_LO and CODE_HI, from the translator
 
 // An exception on its way to the function whose frame lies at `node`; it goes on at `go`.
 struct Unwind {

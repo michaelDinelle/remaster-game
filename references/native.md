@@ -10,7 +10,7 @@ It beats an emulator in speed and in what you can change, and beats a decompilat
 
 ## The translator (`kit/translate.py`)
 
-It belongs to no game; the finished three have older ones of their own (`tools/recomp.py`). How to use it: [unknown.md](unknown.md).
+It belongs to no game; the first three games have older ones of their own (`tools/recomp.py`). How to use it: [unknown.md](unknown.md).
 
 - Disassemble with capstone, read the file with pefile. Follow calls and jumps from the entry point, then from every pointer in the data that lands in code. Without a list of addresses in the file, read what the compiler left about exceptions: that is where the last three hundred functions were.
 - One C++ function for each original one, with the registers in a structure and the flags computed only where something reads them. Work out which flags and registers are alive: it is worth a factor of several in speed.
@@ -19,6 +19,7 @@ It belongs to no game; the finished three have older ones of their own (`tools/r
 - Replacements and hooks are lists beside the configuration: "this function is mine", "run this before that instruction". Keep them few and say why for each.
 - **Ask a real processor.** Three finished games ran on a translator with wrong instructions, because nothing ever looked wrong enough. `kit/tests/torture.py` asks Rosetta, and takes a minute. The worst was not a hard instruction: the disassembler reports the 1 in `rcl [x], 1` with no size, and it became a 0.
 - Write several files of similar size, so that they compile side by side.
+- **Registers belong into variables.** A compiler can hardly improve code that keeps every number in a structure in memory. The translator now holds the x87 stack in variables for each straight run of instructions, the SSE registers for a whole function, and writes short functions into their callers. Prisoner of Azkaban went from 155 to 211 pictures a second in the same spot, and every one of 363,927 answers stayed the same.
 
 Memory: reserve the game's 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`kit/runtime/cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
 
@@ -41,6 +42,7 @@ Look before you plan: on a protected disc usually only the small .exe is locked.
 
 - **Unreal 1** (Harry Potter 1-3, Deus Ex, Rune, Undying, Wheel of Time…): interfaces as Epic published them for UT 432. `appInit(name, line, malloc, log, error, warn, files, config, 1)`, then load the class in `ini:Engine.Engine.GameEngine`, `Init`, `Tick(seconds)`. Settings: of several lines with one key the *last* counts. The command line starts with the program's name. A level name after it opens that level. Log every `UObject::CallFunction` and you can read what the scripts do.
 - **Unreal 1, the small print**: a step shorter than 5 ms counts as 5 ms, so beyond 200 pictures a second everything hurries; hold it below. The engine's own archive drops names and objects, and the file writer of the launcher had to keep the names: without that a level forgets everything, or hangs, when one comes back to it. The first Harry Potter mixes with Galaxy, where the volume for effects counts twice.
+- **Unreal 2** (build 2226: Harry Potter 3; relatives: UT2003, Splinter Cell, XIII…): the same scripts, names and wrappers as in Unreal 1, but Direct3D 8, a GUI of pages in scripts, skeletal figures and static meshes. See [hp3-remastered](https://github.com/michaelDinelle/hp3-remastered). Its drivers measure the processor in a loop while loading (30 ms gone at a start), and it refuses to open a film larger than its picture. Its option "reduce mouse lag" reads the screen back after each picture: answer that from nothing, or the graphics chip and the processor wait for each other all day.
 - **Dynamix/Sierra 3Space** (King's Quest 8): see [its repository](https://github.com/michaelDinelle/kq8-remastered).
 
 ## The world around it (`src/runtime`)
@@ -59,6 +61,9 @@ Write each function when the game first asks for it; print its name and stop unt
 - Widescreen: change the game's own lens, not the picture. Then look for everything that was glued to the 4:3 edges: bars, pointers, fades, things that appear at the border, corners that nobody clears.
 - Smooth motion: the world usually moves 15 to 30 times a second. Keep that clock, remember the last two states, and draw in between (`src/remaster/smooth.cpp`): positions, turns, and the shape of every body. Match points by which one they are, not by order. Leave out what jumps.
 - Few, large orders: walls of one material together, all light maps on one sheet (with a border of one point around each), one small shader for each kind of surface instead of one that asks. 271 orders became 50, and speed doubled where it was short.
+- Direct3D 8 (`src/d3d8.cpp` in hp3-remastered) is a list of states as well: build one small shader for each combination of texture stages that turns up, keep vertex buffers as buffers of the chip, and answer `GetDeviceCaps` like a good card of that year. Draw at the size of the screen, whatever the game believes its picture to be, and multiply its viewports.
+- Count the game's own picture as 600 lines and as wide as the window asks. Then all its pages, letters and bars keep their size, and only what was glued to the sides has to be moved.
+- Scenes with black bars: the bars are usually painted over a whole picture. Leave them out, put the words on a soft shade, and walk through every scene to see what the bars were hiding.
 - A picture format you do not know: draw it in bright pink, log it, and let the tests fail on that line. Searching the files for it is no proof that nobody uses it.
 - Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
 - Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
@@ -127,7 +132,7 @@ People feel launching, doors and saving more than pictures a second. The yardsti
 
 ## Other devices
 
-- **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
+- **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound (SDL shows whichever is bound at that moment: bind `SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER` just before it swaps, or the screen is black while every test picture is right), the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
 - **A new device** needs its Developer Mode switched on by the person, and has to join their team: sign one app first, then the others, since two at once both try to add it. A build for the simulator leaves its files where the real one looks: build for the device again.
 - **Windows**: zig compiles for it from anywhere. Put what differs in one file per system (`platform_*.cpp`, `film_*`). Wine is a fair test, not a proof; say so.
 - **Intel Macs**: a second pass of the compiler, and Rosetta to test it.
@@ -148,4 +153,5 @@ People feel launching, doors and saving more than pictures a second. The yardsti
 - **Never keep the address of something the game may destroy.** A list of creatures that is a second old holds some that are gone, and their memory is already something else: it crashes once in an hour, right after a fight. Before each use keep only those the level still lists, and write a test that destroys them while your code looks (`tests/spells.py` in hp1-remastered).
 - The game writes its own settings back at every new level. If the system changed one meanwhile (full screen by the green button), store that, or the next level undoes it.
 - Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
+- A disc image needs no tool: `.iso` and `.bin` are sectors with a list of files (ISO 9660, with the long names of Joliet). A hundred lines of Python read it in less than a second (`Disc` in `remaster.py` of hp3-remastered), and one dependency is gone.
 - A system service can hang (sound, above all). Do not wait for it forever at the start.

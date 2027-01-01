@@ -264,6 +264,20 @@ def real(a):
     return a
 
 
+def sets_jump(i):
+    """A call of setjmp: one may come back to the place behind it later, so that is an entry, and the function waits for it."""
+    if i.mnemonic != 'call':
+        return False
+    o = i.operands[0]
+    if o.type == X86_OP_IMM:  # by way of a jump to the library
+        i = dis(o.imm & 0xFFFFFFFF)
+        if not i or i.mnemonic != 'jmp':
+            return False
+        o = i.operands[0]
+    k = imp_idx.get(o.mem.disp & 0xFFFFFFFF) if o.type == X86_OP_MEM and not o.mem.base else None
+    return k is not None and imports[k][1].split('!')[1] in ('_setjmp3', '_setjmp', 'setjmp')
+
+
 seen = set()
 WORKERS = os.cpu_count()
 
@@ -286,6 +300,8 @@ def follow(work, sure):
             if i is None:
                 break
             seen.add(a)
+            if sets_jump(i):
+                soft.add(a + i.size)
             for x in beside(i) if isjmp(i) else ():
                 soft.add(x)
                 later(x)
@@ -459,6 +475,68 @@ POP = 't=(t+1)&7;'
 PUSH = lambda v: f'{{double x={v};t=(t-1)&7;c->st[t]=x;}}'
 
 
+class Floats:
+    """The old stack of floating-point numbers, as far as one run of instructions goes: in S0 to S7, counted from where its top was at
+    the run's beginning. What is still on it at the end goes back to where everybody finds it."""
+
+    def __init__(self):
+        self.top, self.known, self.changed = 0, frozenset(), frozenset()
+
+    def state(self, *new):
+        if new:
+            self.top, self.known, self.changed = new
+        return self.top, self.known, self.changed
+
+    def flush(self):
+        o = ''.join(f'c->st[(t+{k})&7]=S{k};' for k in sorted(self.changed)) + (f't=(t+{self.top & 7})&7;' if self.top & 7 else '')
+        self.__init__()
+        return o
+
+    WORD = re.compile(r't=\(t([+-])(\d)\)&7;|c->st\[t\]|c->st\[\(t\+(\d)\)&7\]|\bt<<11')
+
+    def run(self, text):
+        """TEXT, as x87() writes it, with those names."""
+        if text is None:
+            return None
+        if re.search(r'\bt=0;|,t\);', text) or text in ('t=(t-1)&7;', POP):  # the whole stack is meant
+            return self.flush() + text
+        first, out, maybe = '', '', 'if(' in text
+        for part in re.split(r'(?<=;)', text):
+            top, reads, writes = self.top, [], []
+            for w in self.WORD.finditer(part):  # a part moves the top or uses it, never both
+                if w[0].startswith('c->st'):
+                    k = (top + int(w[3] or 0)) & 7
+                    (writes if re.match(r'=(?!=)', part[w.end():]) and not maybe else reads).append(k)
+                    if maybe:
+                        writes.append(k)
+            for k in reads:
+                if k not in self.known:
+                    first += f'S{k}=c->st[(t+{k})&7];'
+            self.known |= {*reads, *writes}
+            self.changed |= {*writes}
+
+            def name(w):
+                if w[0] == 't<<11':
+                    return f'((t+{self.top & 7})&7)<<11'
+                if w[1]:
+                    for _ in range(int(w[2])):
+                        if w[1] == '+':  # whatever was on top is gone
+                            self.known -= {self.top & 7}
+                            self.changed -= {self.top & 7}
+                            self.top += 1
+                        else:
+                            self.top -= 1
+                    return ''
+                return f'S{(top + int(w[3] or 0)) & 7}'
+
+            out += self.WORD.sub(name, part)
+        return first + out
+
+
+floats = Floats()
+LEAVES = re.compile(r'c->top|goto |return;|bad_insn')  # here others have to find everything in its place
+
+
 def x87(i):
     b = bytes(i.bytes)
     k = 0
@@ -610,6 +688,8 @@ EACH = {  # of a and b, lane by lane
 for name, x in {'add': 'a+b', 'sub': 'a-b', 'mul': 'a*b', 'div': 'a/b', 'min': 'a<b?a:b', 'max': 'a>b?a:b', 'sqrt': 'sqrt(b)'}.items():
     EACH |= {name + 'ps': ('f', x), name + 'pd': ('g', x), name + 'ss': ('f1', x), name + 'sd': ('g1', x)}
 EACH |= {'rcpps': ('f', '1/b'), 'rcpss': ('f1', '1/b'), 'rsqrtps': ('f', '1/sqrtf(b)'), 'rsqrtss': ('f1', '1/sqrtf(b)')}
+LOGIC = {'pand', 'andps', 'andpd', 'pandn', 'andnps', 'andnpd', 'por', 'orps', 'orpd', 'pxor', 'xorps', 'xorpd'}
+AT_ONCE = {'a<b?a:b': 'least(a,b)', 'a>b?a:b': 'most(a,b)', 'sqrt(b)': '__builtin_elementwise_sqrt(b)', '1/b': '1.f/b', '1/sqrtf(b)': '1.f/__builtin_elementwise_sqrt(b)'}
 COMPARE = {'eq': 'a==b', 'lt': 'a<b', 'le': 'a<=b', 'unord': '(a!=a||b!=b)', 'neq': 'a!=b', 'nlt': '!(a<b)', 'nle': '!(a<=b)', 'ord': '(a==a&&b==b)'}
 COPY = {'movaps', 'movups', 'movapd', 'movupd', 'movdqa', 'movdqu', 'movntps', 'movntpd', 'movntdq', 'lddqu', 'movntq'}
 CHANGE = {  # how many, from, to
@@ -654,11 +734,15 @@ def vector(i):
         one = lane[-1] == '1'
         lane = lane.rstrip('1')
         n = 1 if one else W // LANES[lane]
+        if not one and W == 16 and (lane == 'f' or m in LOGIC):
+            return f'{{{get(ops[1], W)}auto a={D}.{"i" if m in LOGIC else "v"},b=s.{"i" if m in LOGIC else "v"};{D}.{"i" if m in LOGIC else "v"}={AT_ONCE.get(x, x)};}}'
         return f'{{{get(ops[1], LANES[lane] if one else W)}for(int k=0;k<{n};k++){{auto a={D}.{lane}[k],b=s.{lane}[k];{D}.{lane}[k]={x};}}}}'
     if m[:3] == 'cmp' and m[-2:] in ('ps', 'pd', 'ss', 'sd'):
         x = COMPARE.get(m[3:-2]) or (COMPARE[list(COMPARE)[ops[2].imm & 7]] if len(ops) == 3 else None)
         lane, to = ('f', 'd') if m[-1] == 's' else ('g', 'q')
         one = m[-2] == 's'
+        if x and not one and lane == 'f' and 'a!=a' not in x and 'a==a' not in x:
+            return f'{{{get(ops[1], 16)}auto a={D}.v,b=s.v;{D}.i={x.replace("!", "~") if x[0] == "!" else x};}}'
         return x and f'{{{get(ops[1], LANES[lane] if one else 16)}for(int k=0;k<{1 if one else 16 // LANES[lane]};k++){{auto a={D}.{lane}[k],b=s.{lane}[k];{D}.{to}[k]={x}?-1:0;}}}}'
     if m in COPY:
         return f'{{{get(ops[1], W)}{D}=s;}}' if D else put(ops[0], WIDE[ops[1].reg][0], WIDE[ops[1].reg][1])
@@ -707,6 +791,8 @@ def vector(i):
         lane = {'bw': 'b', 'wd': 'w', 'dq': 'd', 'qdq': 'q', 'ps': 'd', 'pd': 'q'}[m[7:] if m[0] == 'p' else m[6:]]
         high = (m[6] if m[0] == 'p' else m[5]) == 'h'
         n = W // LANES[lane]
+        if W == 16 and lane == 'd':
+            return f'{{{get(ops[1], W)}{D}.v=__builtin_shufflevector({D}.v,s.v,{"2,6,3,7" if high else "0,4,1,5"});}}'
         return f'{{{get(ops[1], W)}Vec a={D};for(int k=0;k<{n // 2};k++){D}.{lane}[2*k]=a.{lane}[k+{n // 2 if high else 0}],{D}.{lane}[2*k+1]=s.{lane}[k+{n // 2 if high else 0}];}}'
     if m in ('packsswb', 'packssdw', 'packuswb'):
         a, b, t = {'packsswb': ('sw', 'sb', 's8'), 'packssdw': ('sd', 'sw', 's16'), 'packuswb': ('sw', 'b', 'u8')}[m]
@@ -722,7 +808,7 @@ def vector(i):
             return f'{{{get(ops[1], 16)}Vec a={D};{D}.q[0]=a.q[{x & 1}];{D}.q[1]=s.q[{x >> 1 & 1}];}}'
         pick = [x >> 2 * k & 3 for k in range(4)]
         if m == 'shufps':
-            return f'{{{get(ops[1], 16)}Vec a={D};' + ''.join(f'{D}.d[{k}]={"a" if k < 2 else "s"}.d[{p}];' for k, p in enumerate(pick)) + '}'
+            return f'{{{get(ops[1], 16)}{D}.v=__builtin_shufflevector({D}.v,s.v,{pick[0]},{pick[1]},{pick[2] + 4},{pick[3] + 4});}}'
         lane, base = ('d', 0) if m == 'pshufd' else ('w', 4 if m == 'pshufhw' else 0)
         return f'{{{get(ops[1], W)}{D}=s;' + ''.join(f'{D}.{lane}[{k + base}]=s.{lane}[{p + base}];' for k, p in enumerate(pick)) + '}'
     if m == 'pinsrw':
@@ -747,6 +833,49 @@ def call(t):
 
 
 entries_called = set()
+smalls = {}
+
+
+def small(t):
+    """The instructions of a function that only runs from top to bottom and is short, or None: it can stand where it is called."""
+    t = real(t)
+    if t not in smalls:
+        smalls[t] = None  # one that calls itself is none
+        o, a = [], t
+        while t not in native and t not in flagged and code(a) and len(o) < 28 and (i := dis(a)):
+            if a in PATCHES or i.mnemonic in ('int3', 'hlt', 'rdtsc', 'cpuid') or isjmp(i) or iscc(i) or throws(i) or i.mnemonic.startswith(('rep', 'loop', 'j')) or sets_jump(i):
+                break
+            if i.mnemonic == 'call':
+                x = i.operands[0]
+                at = x.imm & 0xFFFFFFFF if x.type == X86_OP_IMM else link.get(x.mem.disp, 0) if x.type == X86_OP_MEM and not x.mem.base and not x.mem.index else 0
+                if not code(at) or not (inner := small(at)) or len(o) + len(inner) > 28:
+                    break
+            o.append(i)
+            if i.mnemonic == 'ret':
+                smalls[t] = o
+                break
+            a += i.size
+    return smalls[t]
+
+
+def inline(t, self_entry):
+    """SMALL's code for the middle of another function: there every register already is where it belongs."""
+    o = small(t)
+    live, lives = frozenset(), []
+    for i in reversed(o):
+        lives.append(live)
+        read, written = flag_rw(i)
+        live = read | (live - written)
+    if live:
+        return None
+    s, was = '', floats.state()
+    for i, l in zip(o[:-1], reversed(lives)):
+        x = emit(i, l, {}, self_entry)
+        if x is None:
+            floats.state(*was)
+            return None
+        s += x
+    return f'{{esp-=4;{s}esp+={4 + (o[-1].operands[0].imm if o[-1].operands else 0)};}}'
 
 
 def emit(i, live, labels, self_entry):
@@ -763,7 +892,7 @@ def emit(i, live, labels, self_entry):
         return f'{{{SPILL}bad_insn(c,{t:#x});}}'
 
     if 0xD8 <= b0 <= 0xDF:
-        return x87(i)
+        return floats.run(x87(i))
     if wide(i) or m in VECTORS:
         return vector(i)
     if m == 'cpuid':
@@ -819,10 +948,14 @@ def emit(i, live, labels, self_entry):
             ):
                 return f'{pre}import_fn[{imp_idx[j.operands[0].mem.disp]}](c);{LOAD}'
             t = real(t)
+            if not live and code(t) and small(t) and (x := inline(t, self_entry)):
+                return x
             return f'{pre}{call(t)}{LOAD}' if code(t) else None
         if o.type == X86_OP_MEM and not o.mem.base and not o.mem.index and o.mem.disp in imp_idx:
             return f'{pre}import_fn[{imp_idx[o.mem.disp]}](c);{LOAD}'
         if o.type == X86_OP_MEM and not o.mem.base and not o.mem.index and code(link.get(o.mem.disp, 0)):
+            if not live and small(link[o.mem.disp]) and (x := inline(link[o.mem.disp], self_entry)):
+                return x
             return f'{pre}{call(real(link[o.mem.disp]))}{LOAD}'
         return f'{{u32 v={rd(i, o)};{pre}call_addr(c,v);{LOAD}}}'
     if m == 'ret':
@@ -1115,11 +1248,18 @@ def func(e):
         + ','.join(f'{n}=c->r[{k}]' for k, n in enumerate(R32))
         + ',t=c->top,cf=0,zf=0,sf=0,of=0,pf=0,df=0'
         + (',esp0=esp;' if CHECK else ';')
+        + 'double S0,S1,S2,S3,S4,S5,S6,S7;'
     ]
     if order[0] != e:
         L.append(f'goto L_{e:x};')
+    for n, a in enumerate(order):  # where one goes on that does not come next
+        if insns[a] is not None and not isend(insns[a]) and a + insns[a].size in insns and order[n + 1 : n + 2] != [a + insns[a].size]:
+            labels.add(a + insns[a].size)
+    floats.flush()
     for n, a in enumerate(order):
         i = insns[a]
+        if a in labels:
+            L[-1] += floats.flush()
         s = f'L_{a:x}:;' if a in labels else ''
         x = None
         if i is not None:
@@ -1131,6 +1271,8 @@ def func(e):
                     warn.append(f'{a:#x}: flags {"".join(sorted(liveout[a]))} used after a call nobody can follow')
             try:
                 x = emit(i, liveout[a], insns, e)
+                if x and sets_jump(i):
+                    x += '/*setjmp*/'
                 if x and i.mnemonic == 'call' and liveout[a]:
                     x += FLAGS_IN
                 if throws(i):
@@ -1141,17 +1283,17 @@ def func(e):
             if i is not None:
                 unknown[i.mnemonic] += 1
                 bad.setdefault(i.mnemonic, f'{a:#x} {i.mnemonic} {i.op_str} in {e:#x}')
-            s += f'{SPILL}bad_insn(c,{a:#x});'
+            s += f'{floats.flush()}{SPILL}bad_insn(c,{a:#x});'
             L.append(s)
             continue
-        s += PATCHES.get(a, '') + x
+        s += PATCHES.get(a, '') + (floats.flush() if LEAVES.search(x) else '') + x
         if not isend(i):
             nx = a + i.size
             if nx not in insns:
+                s += floats.flush()
                 s += f'{{{SPILL}f_{nx:x}(c);return;}}' if nx in entries else f'{{{SPILL}bad_insn(c,{nx:#x});}}'
             elif n + 1 >= len(order) or order[n + 1] != nx:
-                s += f'goto L_{nx:x};'
-                labels.add(nx)
+                s += f'{floats.flush()}goto L_{nx:x};'
         L.append(s)
     txt = '\n'.join(L)
     # labels added late for overlapping code, and table targets that are other entries
@@ -1163,7 +1305,17 @@ def func(e):
                 L[k] = p + L[k]
             else:
                 L.append(f'{p}{{{SPILL}f_{t:x}(c);return;}}')
-    return '\n'.join(L) + '\n}\n'
+    return registers('\n'.join(L) + '\n}\n')
+
+
+def registers(text):
+    """The registers of MMX and SSE, in variables while the function runs; unless it calls others more often than it uses them."""
+    used = sorted(set(re.findall(r'c->([xm])\[(\d)\]', text)))
+    if not used or len(re.findall(r'c->[xm]\[', text)) < 4 * text.count('c->top=t;'):
+        return text
+    text = re.sub(r'c->([xm])\[(\d)\]', lambda w: w[1].upper() + w[2], text)
+    text = text.replace('c->top=t;', 'c->top=t;' + ''.join(f'c->{k}[{n}]={k.upper()}{n};' for k, n in used)).replace('t=c->top;', 't=c->top;' + ''.join(f'{k.upper()}{n}=c->{k}[{n}];' for k, n in used))
+    return text.replace('double S0,', 'Vec ' + ','.join(f'{k.upper()}{n}=c->{k}[{n}]' for k, n in used) + ';double S0,', 1)
 
 
 warn = []
@@ -1173,7 +1325,7 @@ asks = {}  # function -> those it calls and whose flags it looks at
 
 def guarded(e, body):
     """A function that prepares for exceptions: when one ends in it, go on where its handler says."""
-    if 'M32(0x0u+c->fsbase)=esp;' not in body:
+    if 'M32(0x0u+c->fsbase)=esp;' not in body and '/*setjmp*/' not in body:
         return body
     return body.replace(f'void f_{e:x}(', f'static void f_{e:x}_b(', 1) + f'void f_{e:x}(Ctx*c){{guard(c,f_{e:x}_b);}}\n'
 

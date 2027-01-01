@@ -21,7 +21,7 @@ Take the first line that fits. An open engine that is good beats everything else
 | ScummVM, a source port or an open engine plays it | Use that, and put all work into [feel.md](feel.md) |
 | Its source was released | Port it. Translate only a closed library beside it |
 | 32-bit Windows, one program or a program with libraries | **The kit**, below |
-| The same engine as one of the three finished games | Clone that repository instead, and change what belongs to the game |
+| The same engine as one of the finished games | Clone that repository instead, and change what belongs to the game |
 | .NET, Java, Director, Flash, Unity, GameMaker | Nothing to translate: its scripts need a player, and most have an open one |
 | DOS with an extender (LE, LX) | The instructions are the same, the rest is not: it writes to the screen's memory and to ports by itself. Say so, and offer DOSBox first. The translator needs a loader for that format, and somebody has to play the hardware |
 | 16-bit Windows or DOS | Not with this kit. DOSBox, or an open engine |
@@ -41,7 +41,7 @@ venv/bin/python kit/translate.py game.py FOLDER translated
 - It finds functions from the entry, exports, calls, tables and every address in the data. A program without a list of its addresses (most .exe of the time) works too: it then reads what the compiler left about exceptions, and guesses with care. On King's Quest, with the list hidden, it found every one of the 12,165 functions we knew.
 - **Read what it prints.** "Instructions nobody has written yet" are usually data taken for code. If real code is among them, write them, and add them to `tests/torture.py`.
 - If the running program asks for a function nobody had found, it stops, writes the address into `found.txt`, and you translate again. This happens a few times with a program without a list.
-- Left out on purpose: 3DNow! (programs ask for it first, and the answer is no), `setjmp`, `__try` blocks that really catch something, and programs that write new code while they run. Each stops with a message that says where.
+- Left out on purpose: 3DNow! (programs ask for it first, and the answer is no), `__try` blocks that really catch something, and programs that write new code while they run. Each stops with a message that says where.
 
 ## 4 · Start it (the first hour)
 
@@ -74,7 +74,8 @@ Then the window, which every game wants differently. Take it from the closest re
 | Glide | `src/runtime/glide.cpp` there |
 | DirectSound | `src/runtime/sound.cpp` there: a complete example of a COM object |
 | OpenAL, or an engine that has its own driver libraries | `src/` in hp2-remastered: replace the driver, keep the engine |
-| DirectDraw, Direct3D, DirectInput | Not done yet. They are COM objects: `com_object({STDCALL(...), ...})` in the order of the methods in the header of that time, each stopping with its name until it is asked for. Start with what the first picture needs |
+| Direct3D 8, DirectInput 8 | `src/d3d8.cpp` and `src/dinput.cpp` in hp3-remastered |
+| DirectDraw, other Direct3D | Not done yet. They are COM objects: `com_object({STDCALL(...), ...})` in the order of the methods in the header of that time, each stopping with its name until it is asked for. Start with what the first picture needs |
 | Smacker, Bink, Miles | Replace the library: its exported names are few. Films go through ffmpeg once |
 
 The rule for all of it: write a function when the game first stops at it, never before.

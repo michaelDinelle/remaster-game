@@ -67,6 +67,20 @@ static void raise(Ctx *c) {
     }
     fatal("nobody caught: %s", type_of(info));
 }
+// setjmp and longjmp: what must be as it was then, and where to go on
+static void set_jump(Ctx *c) {
+    u32 sp = c->r[ESP], b = M32(sp + 4);
+    u32 v[] = {c->r[EBP], c->r[EBX], c->r[EDI], c->r[ESI], sp + 4, M32(sp), M32(c->fsbase)};
+    memcpy(&M8(b), v, sizeof v);
+    c->r[EAX] = 0, c->r[ESP] = sp + 4;
+}
+static void long_jump(Ctx *c) {
+    u32 b = M32(c->r[ESP] + 4), v = M32(c->r[ESP] + 8);
+    c->r[EBX] = M32(b + 4), c->r[EDI] = M32(b + 8), c->r[ESI] = M32(b + 12), c->r[EAX] = v ? v : 1;
+    M32(c->fsbase) = M32(b + 24);
+    throw Unwind{M32(b + 16), M32(b + 20), M32(b), M32(b + 16)};
+}
+
 // --- what type is it? ---
 static u32 type_name(u32 td) { // type_info::name(): "class Outer::Inner", cached in the descriptor like the original
     if (M32(td + 4)) return M32(td + 4);
@@ -100,6 +114,8 @@ static u32 dyn_cast(u32 p, u32, u32, u32 dst, u32) {
 }
 
 void exceptions() {
+    for (const char *n : {"_setjmp3", "_setjmp"}) reg(n, set_jump);
+    reg("longjmp", long_jump);
     CDECL("__RTtypeid", (u32 p)->u32 { return M32(M32(M32(p) - 4) + 12); });
     CDECL("__RTDynamicCast", (u32 a, u32 b, u32 s, u32 d, u32 r)->u32 { return dyn_cast(a, b, s, d, r); });
     reg("?name@type_info@@QBEPBDXZ", &native<+[](u32 self)->u32 { return type_name(self); }, THIS_>);

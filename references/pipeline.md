@@ -44,7 +44,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] Continue comes first when there is something to continue. Saves have a picture, a place and a time
 - [ ] Options in groups, and for each a true word and a live picture of *what it changes*, never its list of choices again: picture, view, sound, controls (keys that can be changed), language, the original look
 - [ ] Complete with arrows and Enter, with the mouse, with a controller, with a finger. Back is always visible
-- [ ] The game's own messages, tips and prompts match, and name the keys as they are now
+- [ ] The game's own messages, tips and prompts match, and name what the player has in hand: the key, the button, or the thing to tap. Lessons too: a voice may say "right mouse button", the words below it need not
 
 ## 5 · Goes anywhere
 
@@ -58,6 +58,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 ## 6 · Theirs
 
 - [ ] Their emblem, if they have one, in *one* place, usually the marker of the start menu; everywhere else (loading, options, questions, icon) the game's own art, which is why they are here. It turns, waits or marks. In the game's own light and colours, with depth if it turns, never pasted on
+- [ ] If they want somebody new in the game: she is made the way *this* game makes its people, from its own parts (body, clothes, face, the painter's light), on the bones of whom she replaces, and looks at home beside them. Nobody from another game fits, not even from the one before. Draw her from all sides without starting the game, close up and talking, before you show her
 - [ ] **The game's own icon, as sharp as today's.** People know it, and anything new looks invented. Look for a large picture of the same thing first (box, manual, start screen, textures, other sizes inside the .ico and .exe). If there is only the old small one, restore it on the player's computer as a painter would: enlarge along the strokes, take out the single stray points, then draw again by hand what the eye goes to (eyes, mouth, edges, letters). Plain enlargement looks like fog. 1024 points, and looked at in 1024, 180 and 64 beside the original
 
 ## 7 · Ships

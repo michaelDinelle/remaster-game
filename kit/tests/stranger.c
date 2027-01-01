@@ -34,6 +34,16 @@ static int from_one(int k) { // and one without an entry for 0
     asm volatile("jmp *9f-4(,%%ecx,4)\n\t.long 0x8d24ff\n9:\t.long 1f,2f\n1:\tmovl $10,%0\n\tjmp 5f\n2:\tmovl $20,%0\n5:" : "=r"(r) : "c"(k) : "cc");
     return r;
 }
+C(int) _setjmp3(int *, int, ...) __attribute__((returns_twice)); C(void) longjmp(int *, int) __attribute__((noreturn));
+static int place[16], deep;
+static void dive(int n) { if (n) dive(n - 1), deep++; else longjmp(place, 7); }
+__attribute__((noinline)) static int there_and_back(int a) {
+    volatile int kept = a * 3;
+    int r = _setjmp3(place, 0);
+    if (r == 7) return kept + r;
+    dive(5);
+    return -1;
+}
 static u32 lock[6], total, slot;
 static void *go, *said;
 static u32 __stdcall worker(void *arg) {
@@ -72,6 +82,7 @@ int __stdcall start(void) {
     _splitpath("C:\\dir\\sub\\file.ext", b, c, b + 10, b + 50);
     check(!strcmp(b, "C:") && !strcmp(c, "\\dir\\sub\\") && !strcmp(b + 10, "file") && !strcmp(b + 50, ".ext"));
     for (x = 0; x < 4; x++) check(back(x) == x);
+    check(there_and_back(5) == 22 && !deep && there_and_back(1) == 10);
     check(from_one(1) == 10 && from_one(2) == 20);
     // memory
     char *p = malloc(10);
