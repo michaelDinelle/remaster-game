@@ -51,7 +51,7 @@ Give them something to play as early as step 3 and after every improvement. An h
 
 You will start the game hundreds of times. Prepare for that once:
 
-- **Unseen and silent.** No window, no sound, not in the Dock. Draw into a canvas of your own instead of the hidden window: such a window may have no picture at all.
+- **Unseen and silent.** No window, no sound, not in the Dock. Have the game say where its sound goes, and read it: a library may have chosen the speakers before your setting arrives (SDL 3 reads its environment variables once, at the start; use a hint). Draw into a canvas of your own instead of the hidden window: such a window may have no picture at all.
 - **Two at a time at most**, each on its own copy of the game's folder, and never near the person's saved games. Check that they are not playing before you replace the app.
 - **Scripted input** from a text file with times ("walk, jump, open the menu, take a picture, quit"), read by the game itself. See `script_input()` in `src/runtime/user.cpp` and `tests/play.py`.
 - **Put the character where you need it.** Old engines have a console or a function that moves people and changes worlds; find it early.

@@ -87,6 +87,8 @@ Resample with a proper filter: straight lines between samples of 22 kHz speech s
 
 If the engine throws models out and loads them again, it notices a new one by its address. Give freed addresses back as late as you can, and throw out much later than it wanted: there is room now.
 
+The same goes for what *you* remember by address: a class, a function, a name. Hook the engine's own clean-up and start every such cache anew after it. A name that lived on in ours was written into the saved game as something else, and a chest then never told the cauldron that it was open. Freed memory reads correctly for a while, so a test must ask the engine's own table whether the thing is still alive.
+
 ## Other devices
 
 - **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
@@ -103,7 +105,7 @@ If the engine throws models out and loads them again, it notices a new one by it
 - iPads and Macs do not tell a program `Game` from a folder `game` beside it.
 - Uninitialised memory was zero on Windows by luck. Fill it with zeros.
 - "Updated" is a claim about the device, not about the build. A different identifier makes a second app beside the old one, and you go on testing the old one. After installing, compare the installed program with the one you built, or make it do something only the new one can.
-- Opening every level once proves little. Leave one and come back; save, quit and continue; and check what is remembered. Code shared by two games needs all of that in both.
+- Opening every level once proves little. Leave one and come back; save, quit and continue; and check what is remembered. Code shared by two games needs all of that in both. Compare what the things of a level call each other (tags, events, groups) before and after: twice round three levels, from a game that was saved and continued. Check first that the test fails on the old program.
 - A new level can lie at exactly the address of the one before. Never tell levels apart by address: count them, and count when one is *loaded*, since a last picture of the old one is still drawn while the new one loads.
 - **Never keep the address of something the game may destroy.** A list of creatures that is a second old holds some that are gone, and their memory is already something else: it crashes once in an hour, right after a fight. Before each use keep only those the level still lists, and write a test that destroys them while your code looks (`tests/spells.py` in hp1-remastered).
 - The game writes its own settings back at every new level. If the system changed one meanwhile (full screen by the green button), store that, or the next level undoes it.
