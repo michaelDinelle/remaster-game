@@ -102,6 +102,19 @@ Worth doing last, and worth doing: three games went from 1,790 to 890 MB without
 
 Worker threads of the system have small stacks (512 KB): keep an engine's tables on the heap. A commit with `git add -A` right after a test build can sweep the app and its game files into the history: ignore `*.app` everywhere, and look at the list before every commit.
 
+## Speed
+
+People feel launching, doors and saving more than pictures a second. Time each with a stopwatch in a script, sample the program while it happens, and look at the main thread only. What we found was never the machine's speed:
+
+1. **Waiting for the screen.** An old game redraws its progress bar after every small file, hundreds of times a second, and now each one goes through a modern graphics chip. Two thirds of a world change went there. While it loads or saves, let it draw 30 times a second and wait for nothing: 45 seconds of doors became 22, and saving went from a second or more to an instant.
+2. **Deliberate pauses.** A fade of half a second before every level was written for disc drives. Shorten it; keep the look.
+3. **Work nobody asked for.** A level read all of its sounds and played few of them. Engines often know how to fetch such things when they are wanted (Unreal: `GLazyLoad`, switched off for players): use their own way rather than a new one, and check that nothing keeps playing out of a file that closes with the level. That is why only one of two sister games got it.
+4. **Uploads that stall.** Changing a texture that the last picture still uses makes the processor wait. Collect the changes and send them at once, from a buffer.
+5. **Packed files**: what every start needs is packed the quick way (a few MB more), the rest the small way. Names in the list must be spelled as on the disc: a Mac forgives, a phone does not.
+6. **Then look for the price**: late work can make pictures late while playing. Log every picture over 34 ms with what it waited for, count those around a level change apart, and compare with plain files. And take a fingerprint of every sound that reaches the speakers, old way and new.
+
+Together two games load their levels in less than half the time, and start three times as fast.
+
 ## Other devices
 
 - **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound, the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
