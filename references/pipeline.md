@@ -7,7 +7,8 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 ## 1 · Runs
 
 - [ ] The copy is theirs and untouched; the project has its own folder and version control; the game's files are ignored by it
-- [ ] Which engine, which processor, which graphics and sound, what is protected, what is data ([native.md](native.md))
+- [ ] Which engine, which processor, which graphics and sound, what is protected, what is data: `kit/look.py`, and the road chosen in two lines ([unknown.md](unknown.md))
+- [ ] Every instruction of the program is translated, and `kit/tests/torture.py` agrees with a real processor
 - [ ] ▸ Title or first level on the screen, by the game's own code
 - [ ] Sound, music, speech and films, each once: played, stopped, and *not* still playing in the next place
 - [ ] **Every level opens and closes** by script; look at the sheet of pictures
@@ -26,6 +27,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] The original's own best effects are on, fast, and do not flicker (creep the camera and let `scripts/blink.py` compare every picture)
 - [ ] Models keep all their corners and textures all their detail at any distance ("Old economies" in [native.md](native.md))
 - [ ] Opens in its final shape: no flash of another size, no black, no old message for a blink
+- [ ] Start, levels, saving: no slower than the first version, measured in turns until the first picture (`scripts/race.py`; "Speed" in [native.md](native.md))
 
 ## 3 · Feels right
 

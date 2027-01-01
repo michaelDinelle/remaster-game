@@ -8,16 +8,19 @@ Static recompilation: read the program's machine code once, write the same steps
 
 It beats an emulator in speed and in what you can change, and beats a decompilation in time: hours instead of years. In exchange the translated code is unreadable, belongs to the game's owner, and must be made anew on each player's computer.
 
-## The translator (`tools/recomp.py`)
+## The translator (`kit/translate.py`)
 
-- Disassemble with capstone, read the file with pefile. Follow calls and jumps from the entry point, then from every pointer in the data that lands in code.
+It belongs to no game; the finished three have older ones of their own (`tools/recomp.py`). How to use it: [unknown.md](unknown.md).
+
+- Disassemble with capstone, read the file with pefile. Follow calls and jumps from the entry point, then from every pointer in the data that lands in code. Without a list of addresses in the file, read what the compiler left about exceptions: that is where the last three hundred functions were.
 - One C++ function for each original one, with the registers in a structure and the flags computed only where something reads them. Work out which flags and registers are alive: it is worth a factor of several in speed.
 - Jump tables, functions that change the stack, exceptions, and the 80-bit floating point stack need care. Keep x87 results in `double`; compile with `-fwrapv -fno-strict-aliasing -ffp-contract=off`.
 - Calls through pointers go through a table from address to function, and an unknown address stops the program with a message that says where from.
-- Replacements and hooks are lists at the top of the translator: "this function is mine", "call me before that one". Keep them few and say why for each.
+- Replacements and hooks are lists beside the configuration: "this function is mine", "run this before that instruction". Keep them few and say why for each.
+- **Ask a real processor.** Three finished games ran on a translator with wrong instructions, because nothing ever looked wrong enough. `kit/tests/torture.py` asks Rosetta, and takes a minute. The worst was not a hard instruction: the disassembler reports the 1 in `rcl [x], 1` with no size, and it became a 0.
 - Write several files of similar size, so that they compile side by side.
 
-Memory: reserve the game's 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
+Memory: reserve the game's 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`kit/runtime/cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
 
 ## Several libraries, and C++
 

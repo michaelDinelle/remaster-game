@@ -15,7 +15,7 @@ Three games were made this way, and all are open:
 | [Harry Potter and the Chamber of Secrets](https://github.com/michaelDinelle/hp2-remastered) (2002) | Unreal Engine 1, nine libraries, C++ exceptions, scripts, a character of one's own |
 | [Harry Potter and the Philosopher's Stone](https://github.com/michaelDinelle/hp1-remastered) (2001) | A second game on the same engine: all code is shared, only `game.py`, `src/game.h` and `src/first.cpp` are its own |
 
-A file named in these pages, such as `tools/recomp.py`, is the one in King's Quest unless it says otherwise. Clone the closest of them into a folder of its own beside the project, read the file before writing yours, and take what fits; the licence allows it.
+A file named in these pages, such as `src/runtime/user.cpp`, is the one in King's Quest unless it says otherwise; `kit/` and `scripts/` are here. Clone the closest game into a folder of its own beside the project, read the file before writing yours, and take what fits; the licence allows it. A game on an engine of its own starts from the kit.
 
 ## What "remaster this" means
 
@@ -34,11 +34,13 @@ If they want less ("just get it running"), do less. If they add wishes, those go
 
 The short version of the pipeline:
 
-1. **Look.** Unpack the installer, list the programs and libraries, find out which processor, which graphics interface (software, DirectDraw, Glide, Direct3D, OpenGL), which sound and film formats. Look for symbols, debug strings and scripts: many games of the nineties are half data, and their consoles are still there.
+1. **Look.** Unpack the installer and let `kit/look.py` list the programs and libraries: which processor, graphics interface (software, DirectDraw, Glide, Direct3D, OpenGL), sound and film formats. Look for symbols, debug strings and scripts: many games of the nineties are half data, and their consoles are still there.
 2. **Choose the way in.** Take the first that holds:
    - the engine has a good open-source replacement (ScummVM, ioquake3, OpenMW…): use it and go straight to step 5;
    - the source was released: port it;
    - otherwise translate the program itself. Read [references/native.md](references/native.md).
+
+   A game on none of the engines above? [references/unknown.md](references/unknown.md) is the first hour: `kit/look.py` says what it is, `kit/translate.py` translates it, and `kit/runtime` starts it and lists what is missing.
 3. **First picture.** Aim for the title screen, however ugly, then a menu, then the world. Every step shows the next missing piece, so do not write what has not been asked for yet.
 4. **Make it right.** Compare with the original until pictures, speed and sound match. Do not improve anything yet: you cannot tell a feature from a bug before this point.
 5. **Make it feel good.** Read [references/feel.md](references/feel.md). This is where most of the work and nearly all of the joy is.

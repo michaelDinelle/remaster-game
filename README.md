@@ -54,15 +54,19 @@ It works through the whole list by itself, shows you something to play early, an
 |---|---|
 | [SKILL.md](SKILL.md) | The road, and how to test without driving anyone mad |
 | [pipeline.md](references/pipeline.md) | The whole list, box by box |
+| [unknown.md](references/unknown.md) | The first hour with a game nobody has done yet |
+| [kit](kit) | Recognises a game, translates any 32-bit Windows program, starts it, and says what is missing |
 | [native.md](references/native.md) | From an old .exe to a native program |
 | [feel.md](references/feel.md) | What players say, and what it meant |
 | [publish.md](references/publish.md) | What may be public, and the page every remaster gets |
 | [then_and_now.py](scripts/then_and_now.py) | Makes the pictures at the top |
 | [blink.py](scripts/blink.py) | Finds flicker that no screenshot shows |
+| [race.py](scripts/race.py) | Lets two versions start in turns and says which is quicker |
 
 ## Good to know
 
-- Three games on two engines so far, all on a Mac with Claude Code. Another engine will bring surprises.
+- Three games on two engines so far, all on a Mac with Claude Code. The kit is checked against a real processor, but no new engine has been through it yet: expect surprises, above all with DirectDraw and Direct3D.
+- It is for 32-bit Windows games. For DOS and 16-bit Windows it points you to something better suited.
 - It takes hours, not minutes, and a person who plays and says what feels wrong. That part cannot be skipped.
 - It does not break copy protection. If the game itself is locked, it stops and says so.
 
