@@ -104,16 +104,23 @@ Worker threads of the system have small stacks (512 KB): keep an engine's tables
 
 ## Speed
 
-People feel launching, doors and saving more than pictures a second. Time each with a stopwatch in a script, sample the program while it happens, and look at the main thread only. What we found was never the machine's speed:
+People feel launching, doors and saving more than pictures a second. The yardstick is the first version, from before anything was packed or tuned: keep it, or rebuild it from its commit, and let old and new take turns in one script. Otherwise you end up proud of repairing what you slowed down yourself.
 
-1. **Waiting for the screen.** An old game redraws its progress bar after every small file, hundreds of times a second, and now each one goes through a modern graphics chip. Two thirds of a world change went there. While it loads or saves, let it draw 30 times a second and wait for nothing: 45 seconds of doors became 22, and saving went from a second or more to an instant.
-2. **Deliberate pauses.** A fade of half a second before every level was written for disc drives. Shorten it; keep the look.
-3. **Work nobody asked for.** A level read all of its sounds and played few of them. Engines often know how to fetch such things when they are wanted (Unreal: `GLazyLoad`, switched off for players): use their own way rather than a new one, and check that nothing keeps playing out of a file that closes with the level. That is why only one of two sister games got it.
-4. **Uploads that stall.** Changing a texture that the last picture still uses makes the processor wait. Collect the changes and send them at once, from a buffer.
-5. **Packed files**: what every start needs is packed the quick way (a few MB more), the rest the small way. Names in the list must be spelled as on the disc: a Mac forgives, a phone does not.
-6. **Then look for the price**: late work can make pictures late while playing. Log every picture over 34 ms with what it waited for, count those around a level change apart, and compare with plain files. And take a fingerprint of every sound that reaches the speakers, old way and new.
+**Measure what is seen.** A start ends with the first picture, not with a line in the log: two games opened their window only after that line. Use a clock of your own beside the game's. Once we gave the engine a quicker clock that ran wrong, and every level seemed three times as fast. And a sampler makes loading libraries look ten times as slow as it is: it shows where to look, only the stopwatch says whether it helped.
 
-Together two games load their levels in less than half the time, and start three times as fast.
+**The machine was never too slow.** In the order of what it brought:
+
+1. **Waiting for the graphics chip.** Whoever replaces the pixels of a texture that the last picture still uses stops the whole game until the chip is done. New pixels go into a new texture, always. Five lines: a new game began after 3 seconds instead of 6.
+2. **Waiting for the screen.** An old game redraws its progress bar after every small file, hundreds of times a second. While it loads or saves, let it draw 30 times a second and wait for nothing. Look for every way into a world: new game, door, saved game.
+3. **One core works, the others watch.** macOS needs 85 ms for a window, whatever you do, and only the main thread may open it. So open it first, and let the others unpack, list folders, decode menu pictures and wake the sound service and the graphics driver meanwhile. Not too many of them: more than three for the files slowed the window down.
+4. **Work nobody asked for.** Unreal compares all variables of all classes to send them over a network together (150 ms at every start; its editor skips it with one jump), sorts the same list after every object it reads, measures the processor for 30 ms, and looks for references in numbers and words when it throws things away (70 ms at every level, now 30). Sample, take the largest single function, read it, and ask whether a game for one player needs it.
+5. **Your own packing.** Behind each packed sound lay 28 bytes the engine reads while loading, packed with it: so it unpacked hundreds of sounds for a few bytes each. Cut where the file says the thing ends. Count the processor time of a start, too: 8 seconds of work in one second goes unnoticed on 14 cores, and not on a phone.
+6. **Two kinds of hurry.** What is fetched ahead for later must be able to become urgent. Ours could not, and the game unpacked a voice alone, piece by piece, for 200 ms in the middle of play.
+7. **Deliberate pauses.** A fade of half a second before every level was written for disc drives. Shorten it; keep the look.
+
+**Prove that nothing changed.** What replaces a part of the engine runs beside the original first, on the same data, in the same game: 2,200 sorts with the same outcome, 80 sweeps repeated the other way without one object of difference. A difference between two separate runs may be chance, and the same outcome may be, too.
+
+**Take out what did not help.** Half of what we tried brought nothing. It is gone again.
 
 ## Other devices
 
