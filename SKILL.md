@@ -77,4 +77,4 @@ A measurement says what changed; only a person says whether it is good. When the
 
 ## What must stay
 
-Puzzles, distances, damage, the time it takes to land, the order of things. If a change makes the game *easier* and not merely easier *to control*, it is a decision for the person, not a detail for a table: ask, and make it easy to say no. Offer the original look and pace as a setting. Remove what nobody will find or would hit by accident.
+The pace: how fast people run, fall, fight and talk is what the makers wanted, and there is no option for it. Puzzles, distances, damage, the time it takes to land, the order of things. If a change makes the game *easier* and not merely easier *to control*, it is a decision for the person, not a detail for a table: ask, and make it easy to say no. Offer the original look and pace as a setting. Remove what nobody will find or would hit by accident.

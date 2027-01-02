@@ -78,7 +78,7 @@ Unseen tests know nothing of the window, and it was the first thing the player s
 - **Tell the engine as well,** once the new shape has held still for a moment (Unreal: `SetRes`). On a screen of the same shape nobody notices that it was never told.
 - **Every page has a second way in.** The loading page was wide where we had looked, and for 4:3 where the engine painted it by itself: before the first level. Film the first second of a *first* start, and the picture after every button, one by one.
 
-**"It runs twice as fast."** Believe the feeling, measure before you slow anything down. Here the clock, the steps, the legs, the view and everybody in the courtyard were the same with 30 and with 240 steps a second (`tests/pace.py`), and the scripts on the disc asked for exactly that speed. What had changed was the game: its makers let Harry run 1.7 times as fast as in the part before. Say so, with the numbers, and let the person decide.
+**"It runs twice as fast."** Believe the feeling, measure before you slow anything down. Here the clock, the steps, the legs, the view and everybody in the courtyard were the same with 30 and with 240 steps a second (`tests/pace.py`), and the scripts on the disc asked for exactly that speed. What had changed was the game: its makers let Harry run 1.7 times as fast as in the part before. Say so, with the numbers, and leave it alone: how fast a game runs is its makers' decision. Do not offer to change it, not even as an option.
 
 ## Hunting a flicker
 
