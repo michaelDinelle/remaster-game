@@ -77,6 +77,14 @@ It is there for one picture and gone, often only from some angles. Stills, avera
 3. The usual ones: two things in the same place (z-fighting: a lining you added, a wall drawn twice); **something replaced while it is still waiting to be drawn** (you collect orders, the engine reuses one texture for the next surface: draw what waits first); **memory the engine never cleared** (it fills only the used part of a texture: read `UClamp` and `VClamp`, and repeat the edge); an effect computed once per step and drawn four times; a texture with one size only, which shimmers far away (make the smaller ones yourself).
 4. Film again, the same path, and compare the maps. Moving water and fire stay on them; that is what they are for.
 
+**Two machines in lockstep** is the strongest test we have (`tests/lockstep.py` in hp3-remastered). Give the game a clock that moves by a thirtieth of a second with each picture, let the iPad simulator and the Mac walk and turn the same way, and compare all 150 pictures. The simulator has no graphics chip, so these are two entirely different ways of drawing, and whatever only one of them shows is a mistake in one of them. On its first day it found what three weeks of screenshots had not:
+
+- **Orders that vanish once a second, on every device.** Corners went into a ring of memory, and the place to read them from was *start of this order minus its first number*. Whenever the ring began again, that fell below zero, and the chip leaves such an order out without a word: for one picture somebody has no legs, or a shadow is black all over. Begin again far enough in.
+- **The simulator cuts triangles wrongly** at the edge of the picture and drops pieces: one order in ten, holes that come and go as one turns. Real chips do not. Cut them yourself there (`cut_all` in `src/d3d8.cpp`), a hair inside the edge, and always in the same order of corners: walls are painted in several layers, and all have to be cut alike to the last bit.
+- A picture that somebody *does* see in the simulator deserves the same care as one on the device. "It is only the simulator" was true for the holes, and false for the flicker beside them.
+
+**An honest judge.** We "proved" a cure with a test that counted only what was missing; the cure had magnified the picture, so nothing was missing, and the count was 0 of 16,187. Count what is too much as well, and look at one picture with your own eyes before you believe a number.
+
 ## Old economies
 
 An engine of that time saves work wherever it can, and with a sharp picture at 120 a second one sees it. Look for these on purpose, before anyone reports them:
@@ -154,4 +162,5 @@ People feel launching, doors and saving more than pictures a second. The yardsti
 - The game writes its own settings back at every new level. If the system changed one meanwhile (full screen by the green button), store that, or the next level undoes it.
 - Two copies of a truth (is the weapon drawn? is the menu open?) will disagree. Ask the game each time.
 - A disc image needs no tool: `.iso` and `.bin` are sectors with a list of files (ISO 9660, with the long names of Joliet). A hundred lines of Python read it in less than a second (`Disc` in `remaster.py` of hp3-remastered), and one dependency is gone.
+- The screen's old films go on behind your start menu: stopping one starts the next, with its sound, and decoding them cost four times as much as the menu. Send the script home that plays them. And a level may begin mute until it stands (`EnableSound`): music asked for before that is lost.
 - A system service can hang (sound, above all). Do not wait for it forever at the start.

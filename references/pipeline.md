@@ -25,6 +25,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] Everything moves as smoothly as the camera does: bodies, particles, moving platforms, first person hands
 - [ ] A comfortable angle of view, and a slider for it
 - [ ] The original's own best effects are on, fast, and do not flicker (creep the camera and let `scripts/blink.py` compare every picture)
+- [ ] Nothing flickers *in motion*: the same walk on two different ways of drawing (simulator and Mac), by one clock, all pictures alike (`tests/lockstep.py` in hp3-remastered)
 - [ ] Models keep all their corners and textures all their detail at any distance ("Old economies" in [native.md](native.md))
 - [ ] Opens in its final shape: no flash of another size, no black, no old message for a blink
 - [ ] Start, levels, saving: no slower than the first version, measured in turns until the first picture (`scripts/race.py`; "Speed" in [native.md](native.md))

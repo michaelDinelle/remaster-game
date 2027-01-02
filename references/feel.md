@@ -25,6 +25,7 @@ The rule: **modernise the hands, not the game.** People remember the game throug
 | "his head shakes, only indoors" | a second level of detail with its points in another order |
 | "something flickers over there" | an effect held for one picture of four |
 | "it flickers when I turn, but looks fine in a picture" | your own drawing in batches: a picture was replaced before the wall that needed it was drawn. No still shows it; see "Hunting a flicker" in [native.md](native.md) |
+| "meshes disappear as I walk around", "don't trust a screenshot" | two faults on top of each other, and one of them on every device. Film a walk in lockstep on two machines; see "Hunting a flicker" in [native.md](native.md) |
 | "the statue has no feet until I come closer" | the engine drops corners with the distance, for a PC of its day. Turn it off; see "Old economies" in [native.md](native.md) |
 | "it glitches out when it dies" | a countdown that runs below zero until a slower timer looks at it. A few pictures then, a dozen now |
 | "it leaves full screen by itself" | the game puts its own stored setting back at each level. Whatever the system changes has to be stored as well |
