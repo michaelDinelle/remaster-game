@@ -68,6 +68,15 @@ Write each function when the game first asks for it; print its name and stop unt
 - Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
 - Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
 
+## Music that repeats itself
+
+The person heard it in a clip: the same second and a half, again and again. Measuring loudness had shown nothing, and the silent test run was fine, because there the main loop rests between pictures. In a real window it did not.
+
+- **Threads that take turns must be given turns.** Many engines read music ahead in a thread of their own. If only one translated thread runs at a time, the main loop has to let go at *every* step, also when it is late, and now and then while a level loads. On Windows nobody can keep the processor for himself; here somebody can.
+- **Asking is waiting.** A thread that asks again and again whether something is ready (a wait of 0 ms) has to let go each time, or the one that would make it ready never runs. Letting go in new places without this gave us a game that stood still during its first film.
+- **Music that ran dry goes on with what comes.** Starting a stopped queue again plays the old pieces once more. Silence is the smaller fault.
+- **Listen by machine.** Write down what goes to the speakers and look for each second of it in the original file (`tests/hear.py` in hp3-remastered). The place has to go on as the time does. Do it unseen, in a real window, on a slow machine, and in the film recorder, and make sure that the old program fails.
+
 ## The window
 
 Unseen tests know nothing of the window, and it was the first thing the player stumbled over: black at the start, thrown out of full screen, a page with a seam.

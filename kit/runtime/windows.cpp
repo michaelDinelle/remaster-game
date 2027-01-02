@@ -119,7 +119,7 @@ static u32 wait_for(std::vector<Handle *> w, bool all, u32 ms) {
                     if (!all) return (u32)i;
                 }
         if (all && n == w.size()) return 0;
-        if (ms != ~0u && ticks() - from >= ms) return 258;
+        if (ms != ~0u && ticks() - from >= ms) return Unlocked(), 258; // who only asks and asks lets the others get on with it, or nobody ever answers
     }
 }
 static void fill_find(Handle *h, u32 d) {
