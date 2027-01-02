@@ -68,6 +68,18 @@ Write each function when the game first asks for it; print its name and stop unt
 - Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
 - Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
 
+## The window
+
+Unseen tests know nothing of the window, and it was the first thing the player stumbled over: black at the start, thrown out of full screen, a page with a seam.
+
+- **Test it as a ghost.** `COS_GHOST=1` in hp3-remastered opens a real window on the real screen, with no opacity, without focus, and mouse and keys go through it. `window FILE` takes a picture of what is truly in it. Change its size and go to full screen while the films run, in the menu, while loading and in play.
+- **Tell the window something only when the wish is new.** We repeated the stored setting at every level. Whoever was just on the way to full screen was thrown out again, and saw black meanwhile. If it should open in full screen, create it that way.
+- **macOS keeps hold of you while a window grows.** Draw from an event watch (`SDL_EVENT_WINDOW_EXPOSED` with `data1` = 1): lay your own pages out anew, and show the world's last picture as large as it has to be. Otherwise the old picture stands beside black.
+- **Tell the engine as well,** once the new shape has held still for a moment (Unreal: `SetRes`). On a screen of the same shape nobody notices that it was never told.
+- **Every page has a second way in.** The loading page was wide where we had looked, and for 4:3 where the engine painted it by itself: before the first level. Film the first second of a *first* start, and the picture after every button, one by one.
+
+**"It runs twice as fast."** Believe the feeling, measure before you slow anything down. Here the clock, the steps, the legs, the view and everybody in the courtyard were the same with 30 and with 240 steps a second (`tests/pace.py`), and the scripts on the disc asked for exactly that speed. What had changed was the game: its makers let Harry run 1.7 times as fast as in the part before. Say so, with the numbers, and let the person decide.
+
 ## Hunting a flicker
 
 It is there for one picture and gone, often only from some angles. Stills, averages and your own eyes will all say that everything is fine.
