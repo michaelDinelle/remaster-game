@@ -1,4 +1,4 @@
-<h1 align="center">remaster-game</h1>
+<h1 align="center">remaster-anything</h1>
 <p align="center">
   A skill for coding agents: hand it an old PC game you own, and get it back <b>native, in widescreen, with touch controls</b>.<br>
   No emulator, no source code needed.
@@ -12,6 +12,7 @@
 <p align="center"><a href="https://github.com/michaelDinelle/kq8-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/kq8-remastered/main/media/then-and-now.webp" width="860" alt="King's Quest: Mask of Eternity, 1998 and now: a cursed beast turns into a white unicorn"></a></p>
 <p align="center"><a href="https://github.com/michaelDinelle/hp2-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp2-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Chamber of Secrets, 2002 and now: the same line in the bookshop"></a></p>
 <p align="center"><a href="https://github.com/michaelDinelle/hp1-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp1-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Philosopher's Stone, 2001 and now: the same quarrel with Malfoy"></a></p>
+<p align="center"><a href="https://github.com/michaelDinelle/hp3-remastered"><img src="https://raw.githubusercontent.com/michaelDinelle/hp3-remastered/main/media/then-and-now.webp" width="860" alt="Harry Potter and the Prisoner of Azkaban, 2004 and now: Draco in 4:3, Malfoid in widescreen, the same line"></a></p>
 
 | Made with it | |
 |---|---|
@@ -25,10 +26,10 @@
 For [Claude Code](https://claude.com/claude-code):
 
 ```bash
-git clone https://github.com/michaelDinelle/remaster-game ~/.claude/skills/remaster-game
+git clone https://github.com/michaelDinelle/remaster-anything ~/.claude/skills/remaster-anything
 ```
 
-To update it later, run `git -C ~/.claude/skills/remaster-game pull`. Any other agent: tell it to read `SKILL.md` first.
+To update it later, run `git -C ~/.claude/skills/remaster-anything pull`. Any other agent: tell it to read `SKILL.md` first.
 
 ## Use it
 
@@ -62,6 +63,7 @@ It works through the whole list by itself, shows you something to play early, an
 | [publish.md](references/publish.md) | What may be public, and the page every remaster gets |
 | [then_and_now.py](scripts/then_and_now.py) | Makes the pictures at the top |
 | [blink.py](scripts/blink.py) | Finds flicker that no screenshot shows |
+| [twins.py](scripts/twins.py) | Finds types that share a name in two files, a mistake no compiler mentions |
 | [race.py](scripts/race.py) | Lets two versions start in turns and says which is quicker |
 
 ## Good to know

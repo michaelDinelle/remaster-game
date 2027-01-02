@@ -1,9 +1,9 @@
 ---
-name: remaster-game
+name: remaster-anything
 description: Turns an old PC game that someone legitimately owns (a GOG installer, a CD, an installed folder) into a native, modern version for Mac, iPad and Windows without an emulator or Wine, and then makes it feel good to play today - widescreen, smooth motion, mouse look, new menus, touch controls, bug fixes, and a publishable repository without any of the game's files. Use it whenever someone wants to run, port, recompile, decompile, remaster, modernise or mod an old game, says "get this game working on my Mac", drops an old installer or .exe on you, asks for WASD or 16:9 or 60 fps in a classic, or wants an old game on a phone or tablet, even if they never say "remaster".
 ---
 
-# Remaster an old game
+# Remaster anything
 
 The result is the *original game*, running as a native program and feeling the way people remember it rather than the way it was. The game's own code keeps making every decision; what is modern lives around it.
 
@@ -77,4 +77,4 @@ A measurement says what changed; only a person says whether it is good. When the
 
 ## What must stay
 
-The pace: how fast people run, fall, fight and talk is what the makers wanted, and there is no option for it. Puzzles, distances, damage, the time it takes to land, the order of things. If a change makes the game *easier* and not merely easier *to control*, it is a decision for the person, not a detail for a table: ask, and make it easy to say no. Offer the original look and pace as a setting. Remove what nobody will find or would hit by accident.
+The pace: how fast people run, fall, fight and talk is what the makers wanted, and there is no option for it. Puzzles, distances, damage, the time it takes to land, the order of things. If a change makes the game *easier* and not merely easier *to control*, it is a decision for the person, not a detail for a table: ask, and make it easy to say no. Offer the original look as a setting. Remove what nobody will find or would hit by accident.

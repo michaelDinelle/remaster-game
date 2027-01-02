@@ -28,7 +28,7 @@ Every remaster gets the same page, so that they look like one family. Copy the R
 6. **The grid**: six pictures, below.
 7. **Something of its own**, if there is one, such as a new character; a clip of a few seconds may go here.
 8. **Controls**, folded away in `<details>`.
-9. **Good to know**: each system with how it was tested, what was not tried, where to report trouble. Then links to `docs/how-it-works.md` to [this skill](https://github.com/michaelDinelle/remaster-game) and to the other remasters; add the new one to theirs, too. Link to it, do not copy it into the game's repository: copies drift apart.
+9. **Good to know**: each system with how it was tested, what was not tried, where to report trouble. Then links to `docs/how-it-works.md` to [this skill](https://github.com/michaelDinelle/remaster-anything) and to the other remasters; add the new one to theirs, too. Link to it, do not copy it into the game's repository: copies drift apart.
 10. **Fair and square**: whose game it is, not affiliated, do not pass the app on, licences, how the owner can reach you.
 
 No trailer. It is the part an owner minds most (their music, their voices), it takes longest to make, and a picture that moves by itself says it faster. Make one only when asked, and keep it off the page.
