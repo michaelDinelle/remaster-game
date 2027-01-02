@@ -1,10 +1,12 @@
-# From an old .exe to a native program
+# From a finished program to a native one
 
-Contents: how it works · the translator · several libraries and C++ · copy protection · known engines · the world around it · graphics · hunting a flicker · old economies · sound and films · memory · other devices · traps
+Contents: how it works · the translator · several libraries and C++ · locks · known engines · the world around it · graphics · newer graphics · music that repeats itself · the window · hunting a flicker · economies · sound and films · memory · size · speed · other devices · traps
+
+All of this was learned on four Windows games of 1998 to 2004. The methods belong to every game; the numbers and file names belong to those. For another processor or system see "Widen the kit" in [unknown.md](unknown.md).
 
 ## How it works
 
-Static recompilation: read the program's machine code once, write the same steps as C++, and compile that for any processor. The game's logic stays exact, bug for bug. Around it you write what Windows used to provide, and only the parts this game calls.
+Static recompilation: read the program's machine code once, write the same steps as C++, and compile that for any processor. The game's logic stays exact, bug for bug. Around it you write what its system used to provide, and only the parts this game calls.
 
 It beats an emulator in speed and in what you can change, and beats a decompilation in time: hours instead of years. In exchange the translated code is unreadable, belongs to the game's owner, and must be made anew on each player's computer.
 
@@ -14,14 +16,14 @@ It belongs to no game; the first three games have older ones of their own (`tool
 
 - Disassemble with capstone, read the file with pefile. Follow calls and jumps from the entry point, then from every pointer in the data that lands in code. Without a list of addresses in the file, read what the compiler left about exceptions: that is where the last three hundred functions were.
 - One C++ function for each original one, with the registers in a structure and the flags computed only where something reads them. Work out which flags and registers are alive: it is worth a factor of several in speed.
-- Jump tables, functions that change the stack, exceptions, and the 80-bit floating point stack need care. Keep x87 results in `double`; compile with `-fwrapv -fno-strict-aliasing -ffp-contract=off`.
+- Jump tables, functions that change the stack, exceptions, and the 80-bit floating point stack need care. Keep x87 results in `double`; compile with `-fwrapv -fno-strict-aliasing -ffp-contract=off`. That fits Visual C++, which set the FPU to 53 bits; DOS programs often calculated with all 80, so compare a long run of theirs with the original.
 - Calls through pointers go through a table from address to function, and an unknown address stops the program with a message that says where from.
 - Replacements and hooks are lists beside the configuration: "this function is mine", "run this before that instruction". Keep them few and say why for each.
 - **Ask a real processor.** Three finished games ran on a translator with wrong instructions, because nothing ever looked wrong enough. `kit/tests/torture.py` asks Rosetta, and takes a minute. The worst was not a hard instruction: the disassembler reports the 1 in `rcl [x], 1` with no size, and it became a 0.
 - Write several files of similar size, so that they compile side by side.
 - **Registers belong into variables.** A compiler can hardly improve code that keeps every number in a structure in memory. The translator now holds the x87 stack in variables for each straight run of instructions, the SSE registers for a whole function, and writes short functions into their callers. Prisoner of Azkaban went from 155 to 211 pictures a second in the same spot, and every one of 363,927 answers stayed the same.
 
-Memory: reserve the game's 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`kit/runtime/cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
+Memory: for a 32-bit game, reserve its 4 GB in one piece at a fixed address, so that every access is `base + address`. Leave the first 64 KB unreadable: null pointers then stop where they happen. Choose the address per system (`kit/runtime/cpu.h`): Windows hands out low addresses at random, iPads give an app less room.
 
 ## Several libraries, and C++
 
@@ -30,13 +32,19 @@ Engines often come as a small .exe and big .dlls. Good news: libraries export th
 - Translate all of them in one go into one address space; move those whose addresses collide (their relocation table says what to change). Calls between them become plain calls.
 - Replace a function by its name, not its address: a text file with "library, their name, ours". Skip whole drivers that way (Direct3D, OpenAL) while keeping the object and settings they register.
 - Many engines keep the rules in scripts (UnrealScript, QuakeC, Lua). Write a small decompiler first, for reading: most questions are answered there. Then reach variables and functions by name and wrap functions, instead of patching machine code. A wrapper must call the original once, even if it hides what that does: the call also moves the script on.
-- Exceptions (Microsoft C++): unpack the handler's tables (`mov eax, info; jmp __CxxFrameHandler`), run the destructors, call the catch block on the function's own frame, and unwind the host's stack with an exception of your own. Wrap only functions that write to `fs:[0]`. Engines use this for a missing file, not only for disasters.
+- Exceptions (Microsoft C++): unpack the handler's tables (`mov eax, info; jmp __CxxFrameHandler`), run the destructors, call the catch block on the function's own frame, and unwind the host's stack with an exception of your own. Wrap only functions that write to `fs:[0]` (x64 has tables instead). Engines use this for a missing file, not only for disasters.
 - Code that rewrites itself (inner loops kept among the data): read those operands from memory instead of baking them in.
-- Say that you are the plainest processor there is (`cpuid`), and the MMX and 3DNow variants are never called.
+- Say that you are the plainest processor there is (`cpuid`), and the MMX and 3DNow variants are never called. A newer game wants at least SSE2, often more, or it will not start: name what you have written.
 
-## Copy protection
+## Locks
 
-Look before you plan: on a protected disc usually only the small .exe is locked. If it is just a launcher, leave it shut and write your own: it creates memory, log, files and settings, starts the engine, and calls it for each picture. Then also write what else it drew, such as a start menu. If the game itself is inside, stop and talk to the person; do not break it open.
+A lock is on a file, seldom on the whole game. Look before you plan: on a protected disc usually only the small .exe is locked. If it is just a launcher, leave it shut and write your own: it creates memory, log, files and settings, starts the engine, and calls it for each picture. Then also write what else it drew, such as a start menu.
+
+If the game itself is inside, do not break it open, however old or new it is. Look for the way that needs no key, and tell the person which you found: an edition sold without the lock, the publisher's own patch, a version for another system, an open engine that reads the same data.
+
+- **A shop's library** (Steam, GOG, Epic) is mostly no lock: achievements, friends, saves. Provide those quietly. But where the game asks the shop whether the copy was bought, that question is a lock: let the real shop answer. Where there is none, as on an iPad, use an edition that does not ask.
+- **Data the game packs or scrambles itself** is no lock for us: the translated game opens it with its own code, as it always did. Leave its key where it is, and never publish it.
+- **Against other people online**: leave the maker's servers and the guard against cheating alone. Playing alone, in one room, or on servers the maker gave away is open ground.
 
 ## Known engines
 
@@ -50,9 +58,9 @@ Look before you plan: on a protected disc usually only the small .exe is locked.
 Write each function when the game first asks for it; print its name and stop until then. SDL carries windows, input, sound and controllers on every system. Things that differ from what you expect:
 
 - Files: names with any capitals, backslashes, drive letters, and "text" files whose line ends are the game's business. Open everything as bytes.
-- Threads: let only one run the game's code at a time, and hand over only where Windows could have. Races that never happened in 1998 will happen now.
+- Threads: let only one run the game's code at a time, and hand over only where Windows could have. Races that never happened in 1998 will happen now. An engine made for many cores needs them side by side instead ("Widen the kit").
 - Time: games of that age ask for the time in a tight loop, or draw after each small file they read. Do not let them wait for the screen each time.
-- Protection and disc checks: with a GOG copy they are already gone. If not, stop and talk to the person.
+- Protection and disc checks: with a GOG copy they are already gone. If not: "Locks", above.
 
 ## Graphics
 
@@ -67,6 +75,16 @@ Write each function when the game first asks for it; print its name and stop unt
 - A picture format you do not know: draw it in bright pink, log it, and let the tests fail on that line. Searching the files for it is no proof that nobody uses it.
 - Letters and icons made for 480 lines: draw the letters again from outlines, and enlarge small pictures along smooth curves with soft edges.
 - Effects that work per step will strobe if you compute them once per step but draw four times. Hold their result.
+
+## Newer graphics
+
+None of our games has walked this road yet: this is the plan, not the report. Correct it with the first one that does.
+
+- From Direct3D 9 on the game brings its own shaders, already compiled: in the files, or inside the program. Collect **all** of them while building on the player's computer, and translate them there. Those of Direct3D 9 are short lists: by hand. Those of Direct3D 10 and 11 (DXBC) and 12 (DXIL) become SPIR-V with the compiler inside DXVK or with dxil-spirv; SPIRV-Cross makes Metal out of SPIR-V, which is also what Vulkan games bring. For DXIL there is a direct way, Apple's [Metal shader converter](https://developer.apple.com/metal/shader-converter/), for the newer systems on Mac, iPad and iPhone. They belong to the game like its code: never into the repository.
+- Prepare every shader before the level begins, and with it every *combination*: Metal also wants to know how the corners are laid out, how colours mix and what is drawn into, and that is only known at the draw. Write each combination down in a test through all levels, and make them ahead. One that is first seen while playing stops the picture: that is the stutter newer games are known for, and the remaster can be the version without it.
+- OpenGL ends at 4.1 on a Mac and at ES 3.0 on an iPad, both without compute shaders. A game that needs those wants Metal, or Vulkan through MoltenVK.
+- Others have answered Direct3D before you: DXVK (8 to 11, on Vulkan), vkd3d-proton (12), DXMT (10 and 11, on Metal). They come from the world of Wine, though DXVK also builds without it. Build in what fits, or read there what games really ask for. Mind the licence of each.
+- The method stays: log every distinct state in one picture, write those, and stop with a name at the next.
 
 ## Music that repeats itself
 
@@ -106,11 +124,12 @@ It is there for one picture and gone, often only from some angles. Stills, avera
 
 **An honest judge.** We "proved" a cure with a test that counted only what was missing; the cure had magnified the picture, so nothing was missing, and the count was 0 of 16,187. Count what is too much as well, and look at one picture with your own eyes before you believe a number.
 
-## Old economies
+## Economies
 
-An engine of that time saves work wherever it can, and with a sharp picture at 120 a second one sees it. Look for these on purpose, before anyone reports them:
+Every engine saves work wherever it can, for the computers of its year, and with a sharp picture at 120 a second one sees it. Look for these on purpose, before anyone reports them:
 
 - Models lose corners with the distance: a knight without feet. In Unreal 1 it is a number in every model (`LODStrength`, `LODMinVerts`).
+- In newer engines: things and textures that arrive late because a hard disk was slow, far figures that move at half the pace, shadows that end at a line, a picture drawn smaller and enlarged.
 - Tests done only in every 4th or 16th picture, decals and lights that end early, bodies that move only every other step, textures with one size.
 - A **countdown looked at by a slower timer**: `while (time > 0) Sleep(0.1)`. For up to a tenth of a second it runs below zero, and whoever divides by it leaps across the room. That was three pictures; now it is a dozen. Search the scripts for it.
 
@@ -161,7 +180,8 @@ People feel launching, doors and saving more than pictures a second. The yardsti
 
 ## Other devices
 
-- **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3; memory for the game is smaller; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound (SDL shows whichever is bound at that moment: bind `SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER` just before it swaps, or the screen is black while every test picture is right), the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
+- **iPad, iPhone**: the same sources as a library in a small Xcode project; OpenGL ES 3, or Metal for a newer game; the app may be put to sleep at any moment, so stop drawing at once. Films must be skippable by touch. On an iPad the window's own renderbuffer must stay bound (SDL shows whichever is bound at that moment: bind `SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER` just before it swaps, or the screen is black while every test picture is right), the finished picture is drawn into the window rather than copied (copying is refused), and compressed textures (S3TC) must be unpacked first, or, with Metal, asked for (`supportsBCTextureCompression`) and made into ASTC where the chip says no. A simulator has no graphics chip: draw fewer points there, and judge speed on a real device. The person will try the simulator all the same, so it must not embarrass you.
+- **Memory on an iPad or iPhone** is smaller. A game that wants many GB: keep it packed on the disk and unpack what is near ("Size"), load pictures in the size this screen can show, throw out early what is far away, and ask the system for more (`com.apple.developer.kernel.increased-memory-limit`).
 - **A new device** needs its Developer Mode switched on by the person, and has to join their team: sign one app first, then the others, since two at once both try to add it. A build for the simulator leaves its files where the real one looks: build for the device again.
 - **Windows**: zig compiles for it from anywhere. Put what differs in one file per system (`platform_*.cpp`, `film_*`). Wine is a fair test, not a proof; say so.
 - **Intel Macs**: a second pass of the compiler, and Rosetta to test it.

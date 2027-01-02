@@ -1,8 +1,10 @@
 # Making it feel good
 
-The rule: **modernise the hands, not the game.** People remember the game through a haze of being twelve. Give them what they remember.
+The rule: **modernise the hands, not the game.** People remember the game through a haze of being twelve. Give them what they remember. With a newer game the rule is the same: take away what stands between the hands and the game.
 
 ## The order that worked
+
+Cross out what the game has already, and go on to what it lacks.
 
 1. Widescreen, and clean edges.
 2. The keys and the mouse everyone's hands already know. Look with the mouse, move the way you look, a small dot instead of a pointer, a key that brings the pointer back.
@@ -26,7 +28,7 @@ The rule: **modernise the hands, not the game.** People remember the game throug
 | "something flickers over there" | an effect held for one picture of four |
 | "it flickers when I turn, but looks fine in a picture" | your own drawing in batches: a picture was replaced before the wall that needed it was drawn. No still shows it; see "Hunting a flicker" in [native.md](native.md) |
 | "meshes disappear as I walk around", "don't trust a screenshot" | two faults on top of each other, and one of them on every device. Film a walk in lockstep on two machines; see "Hunting a flicker" in [native.md](native.md) |
-| "the statue has no feet until I come closer" | the engine drops corners with the distance, for a PC of its day. Turn it off; see "Old economies" in [native.md](native.md) |
+| "the statue has no feet until I come closer" | the engine drops corners with the distance, for a PC of its day. Turn it off; see "Economies" in [native.md](native.md) |
 | "it glitches out when it dies" | a countdown that runs below zero until a slower timer looks at it. A few pictures then, a dozen now |
 | "it leaves full screen by itself" | the game puts its own stored setting back at each level. Whatever the system changes has to be stored as well |
 | "things clip when I walk, like the ivy" | the camera had no body: let a box, not a line, find its way, and let whatever comes too near the eye fade like glass: depth first, then blended. A pattern of dots looks like a fault where edges are not smoothed. Not in scenes; those have close-ups |

@@ -1,6 +1,6 @@
 <h1 align="center">remaster-anything</h1>
 <p align="center">
-  A skill for coding agents: hand it an old PC game you own, and get it back <b>native, in widescreen, with touch controls</b>.<br>
+  A skill for coding agents: hand it a game you own, and get it back <b>native, in widescreen, with touch controls</b>.<br>
   No emulator, no source code needed.
 </p>
 <p align="center">
@@ -33,7 +33,7 @@ To update it later, run `git -C ~/.claude/skills/remaster-anything pull`. Any ot
 
 ## Use it
 
-Put your game's installer or disc image into an empty folder, open the folder with your agent and say:
+Put your game into an empty folder (its installer, disc image or installed folder), open the folder with your agent and say:
 
 > Remaster this game.
 
@@ -43,11 +43,11 @@ It works through the whole list by itself, shows you something to play early, an
 
 | | |
 |---|---|
-| **Runs** | Translates the game's own machine code into a native program, so every rule stays exact |
-| **Looks** | True widescreen, sharp letters, smooth motion |
+| **Runs** | Translates the game's own machine code into a native program, or gives its scripts a player of today, so every rule stays exact |
+| **Looks** | Any screen shape, sharp letters, smooth motion |
 | **Feels** | Keys and mouse of today, controllers, forgiving clicks, scenes you can skip |
 | **Menus** | Redrawn in the game's own style, with live previews |
-| **Travels** | Mac, iPad and iPhone; Windows where the game allows it |
+| **Travels** | Mac, iPad, iPhone, Windows |
 | **Ships** | One command that builds it from the player's own copy, and a page like those of the ones above |
 
 ## What is inside
@@ -56,9 +56,9 @@ It works through the whole list by itself, shows you something to play early, an
 |---|---|
 | [SKILL.md](SKILL.md) | The road, and how to test without driving anyone mad |
 | [pipeline.md](references/pipeline.md) | The whole list, box by box |
-| [unknown.md](references/unknown.md) | The first hour with a game nobody has done yet |
-| [kit](kit) | Recognises a game, translates any 32-bit Windows program, starts it, and says what is missing |
-| [native.md](references/native.md) | From an old .exe to a native program |
+| [unknown.md](references/unknown.md) | The first hour with any game, and how the kit learns what it lacks |
+| [kit](kit) | Recognises a game, translates its program, starts it, and says what is missing |
+| [native.md](references/native.md) | From a finished program to a native one |
 | [feel.md](references/feel.md) | What players say, and what it meant |
 | [publish.md](references/publish.md) | What may be public, and the page every remaster gets |
 | [then_and_now.py](scripts/then_and_now.py) | Makes the pictures at the top |
@@ -68,10 +68,10 @@ It works through the whole list by itself, shows you something to play early, an
 
 ## Good to know
 
-- Four games on three engines so far, all on a Mac with Claude Code. The kit is checked against a real processor. Expect surprises with an engine nobody has tried, above all with DirectDraw and Direct3D versions other than 8.
-- It is for 32-bit Windows games. For DOS and 16-bit Windows it points you to something better suited.
-- It takes hours, not minutes, and a person who plays and says what feels wrong. That part cannot be skipped.
-- It does not break copy protection. If the game itself is locked, it stops and says so.
+- **Any game**, of any year, engine or system. What the tools lack for yours, the agent builds first, and the skill says how.
+- **Finished so far:** four Windows games from 1998 to 2004, on three engines, all on a Mac with Claude Code; one of them runs on Windows, too. Their kind (32-bit, Glide or Direct3D 8) is ready-made and checked against a real processor. A modern 64-bit game with Direct3D 11 or 12 is mapped out, but nobody has walked that road yet: expect more work, and [tell us](../../issues) how it went.
+- It takes hours for games like these, longer for a big new one, and a person who plays and says what feels wrong. That part cannot be skipped.
+- It leaves copy protection alone and looks for a way that needs no key.
 
 ## Fair and square
 

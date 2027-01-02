@@ -1,6 +1,6 @@
 # The whole pipeline
 
-This is the default order, and the default *scope*: someone who points at a game wants all of it, not a first picture and a question. Work through it by yourself. Copy the boxes into `PIPELINE.md` in the project and keep them honest: ticked means seen working, with a word on how; crossed out means "this game does not need it", with the reason.
+This is the default order, and the default *scope*: someone who points at a game wants all of it, not a first picture and a question. Work through it by yourself. Copy the boxes into `PIPELINE.md` in the project and keep them honest: ticked means seen working, with a word on how; crossed out means "this game does not need it", with the reason. "We cannot do that yet" is no reason: it is the next piece of work. A recent game begins with other boxes ticked than an old one: look, tick them, go on to the rest.
 
 Stop for the person only where a stage says **ask**. Show something at every gate (▸): a picture, a film of ten seconds, an app to open. Commit at every gate.
 
@@ -8,11 +8,12 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 
 - [ ] The copy is theirs and untouched; the project has its own folder and version control; the game's files are ignored by it
 - [ ] Which engine, which processor, which graphics and sound, what is protected, what is data: `kit/look.py`, and the road chosen in two lines ([unknown.md](unknown.md))
-- [ ] Every instruction of the program is translated, and `kit/tests/torture.py` agrees with a real processor
+- [ ] Every instruction of the program is translated, and `kit/tests/torture.py` agrees with a real processor; or every script runs in its player
 - [ ] ▸ Title or first level on the screen, by the game's own code
 - [ ] Sound, music, speech and films, each once: played, stopped, and *not* still playing in the next place
 - [ ] **Every level opens and closes** by script; look at the sheet of pictures
 - [ ] New game → play → save → quit → load → the same place, the same things in the pockets
+- [ ] No ceiling left from its day: pictures a second, size of the picture, distance, memory, cores. The game's own clock stays as it is
 - [ ] Speed is right at 30, 60 and 120 pictures a second, and the time between pictures is *even* in a real window, on a 60, a 120 and a 240 Hz screen
 
 ## 2 · Looks right on today's screens
@@ -26,7 +27,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] A comfortable angle of view, and a slider for it
 - [ ] The original's own best effects are on, fast, and do not flicker (creep the camera and let `scripts/blink.py` compare every picture)
 - [ ] Nothing flickers *in motion*: the same walk on two different ways of drawing (simulator and Mac), by one clock, all pictures alike (`tests/lockstep.py` in hp3-remastered)
-- [ ] Models keep all their corners and textures all their detail at any distance ("Old economies" in [native.md](native.md))
+- [ ] Models keep all their corners and textures all their detail at any distance ("Economies" in [native.md](native.md))
 - [ ] Opens in its final shape: no flash of another size, no black, no old message for a blink
 - [ ] Start, levels, saving: no slower than the first version, measured in turns until the first picture (`scripts/race.py`; "Speed" in [native.md](native.md))
 
@@ -53,9 +54,9 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 - [ ] Saves and settings in the player's own folder, never in the app; a new version finds them
 - [ ] A log of this session and the last, and a report when it crashes that says where and what was going on. Crash once on purpose and see whether you could find the cause from the report alone
 - [ ] Full screen, window, size: however it was changed, it stays through every new level and the next start
-- [ ] iPad and iPhone: one swipe leaves, fixed controls where thumbs rest, buttons only when they do something, skip, saves in the Files app, the app put to sleep and woken, every shape of screen with everything open. **Ask** before installing on their device; never while they play. Starting a game there by remote control throws them out of whatever they are in: say so first, or let them tap it
+- [ ] iPad and iPhone: one swipe leaves, fixed controls where thumbs rest, buttons only when they do something, skip, saves in the Files app, the app put to sleep and woken, every shape of screen with everything open; small enough to live there ("Size" in [native.md](native.md)). **Ask** before installing on their device; never while they play. Starting a game there by remote control throws them out of whatever they are in: say so first, or let them tap it
 - [ ] Before a new version goes on their device: the same identifier as the old one (another makes a second app without the saves), their saves copied off it, installed *over* the old app, then every file compared with the copy. Tried on a tablet is not tried on a phone: look at the start menu, every page of the options, play and the journal in both shapes first
-- [ ] Windows, if the libraries allow it. Say what was only tried in Wine
+- [ ] Windows, and whatever else they play on. Say what was only tried in Wine
 
 ## 6 · Theirs
 
@@ -74,7 +75,7 @@ Stop for the person only where a stage says **ask**. Show something at every gat
 ## 8 · Leaves the place clean
 
 - [ ] Test folders, copies and pictures gone; nothing still running; their saves unchanged
-- [ ] What this game taught that the next one could use is written into this skill, in the skill's own repository and nowhere else
+- [ ] What this game taught that the next one could use is written into this skill, in the skill's own repository and nowhere else: as a way, never as a border
 
 ## How to keep going alone
 

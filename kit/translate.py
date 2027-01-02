@@ -1,4 +1,5 @@
-"""Translates the 32-bit Windows programs of a game into C++, once, on the player's computer.
+"""Translates the programs of a game into C++, once, on the player's computer. Reads x86 programs for Windows so far;
+"Widen the kit" in references/unknown.md says how to teach it others.
 Usage: translate.py GAME.PY FOLDER OUT [--check]
 
 GAME.PY says what to translate (kit/look.py writes a first one):
@@ -41,7 +42,7 @@ def place():
             sys.exit(f'{name} is not in {folder}')
         pe = pefile.PE(str(path), fast_load=True)
         if pe.FILE_HEADER.Machine != 0x14C:
-            sys.exit(f'{name} is not for 32-bit x86')
+            sys.exit(f'{name} is for another processor ({pe.FILE_HEADER.Machine:#x}) than the x86 this reads so far. Teach it that one: "Widen the kit" in references/unknown.md')
         pe.parse_data_directories([0, 1])
         size, own = pe.OPTIONAL_HEADER.SizeOfImage + 0xFFFF & ~0xFFFF, pe.OPTIONAL_HEADER.ImageBase
         moves = bool(pe.OPTIONAL_HEADER.DATA_DIRECTORY[5].Size)
