@@ -61,7 +61,7 @@ Put the address it returns on a line of its own. The limit is 10 MB for a reposi
 
 ### Clips for X
 
-Real scenes of the game, 6 to 26 seconds, cut where the game cuts, sound from the game alone, about -15.5 LUFS. 1920 x 1080 and 60 pictures a second, H.264, AAC, under 30 MB. Videos begin muted there: make the game's own subtitles half as large again while filming. Then-and-now stacks better than it stands side by side (1200 x 1360), since a phone is tall. Never begin on black. Look at the first and the last picture of every finished file.
+Real scenes of the game, 6 to 26 seconds, cut where the game cuts, sound from the game alone, about -15.5 LUFS. 1920 x 1080 and 60 pictures a second, H.264, AAC, under 30 MB. Videos begin muted there: make the game's own subtitles half as large again while filming. Then-and-now stacks better than it stands side by side (1200 x 1360), since a phone is tall. Never begin on black. Film a scene the way a player gets there, from the level's own beginning: begun by hand while another one still ran, ours had a wand humming under everything, a star floating about, and a fall without the push. List what sounds (`hum` in hp3-remastered) before you call a film finished. Look at the first and the last picture of every finished file.
 
 ### Before it goes out
 
